@@ -15,6 +15,7 @@ import re
 from typing import Any
 from uuid import uuid4
 
+from . import models
 from .mbdf import END_TAG, FILE_TAG, HEADER_SIZE, MMS_TAGS, Budget, Container, Record, Section
 from .showfile import ShowFile
 
@@ -260,11 +261,11 @@ def _factory_info(inner: Container, section: Section, keep_recall: bool = False)
 
 
 def _fill_info(data: bytearray, source: Container, sections: dict[str, Section], title: str, comment: str,
-               now: datetime) -> None:
+               now: datetime, model: str) -> None:
     """Write the SceneInfo of a new scene into `data`, a copy of the Current entry `source`."""
     section, mixing = sections["SceneInfo"], sections["Mixing"]
     info = (("Info", 0),)
-    for field, value in (("ProductName", "DM7"), ("ProductSubName", "DM7"), ("Protect", 0), ("Title", title), ("Comment", comment)):
+    for field, value in (("ProductName", "DM7"), ("ProductSubName", model), ("Protect", 0), ("Title", title), ("Comment", comment)):
         _set(data, section, info, field, value)
     for field, value in zip(STAMP, now.astimezone(timezone.utc).timetuple()):
         _set(data, section, info + (("TimeStamp", 0),), field, value)
@@ -293,8 +294,6 @@ def store(show: ShowFile, title: str, number: str | None = None, comment: str = 
     after the highest; another free number equals storing and then editing the number."""
     _text("title", title, 1, TITLE_MAX)
     _text("comment", comment, 0, COMMENT_MAX)
-    if show.model != "DM7":
-        raise ValueError("Storing scenes is only verified for DM7")
     before = settings(show)
     if any(scene["bank"] != "A" for scene in before["scenes"]):
         raise ValueError("The show has bank B scenes; only bank A is verified")
@@ -340,7 +339,7 @@ def _build_scene(show: ShowFile, title: str, comment: str, now: datetime | None,
         _put_info(sections["SceneInfo"], filled, info)
     elif not _factory_info(source, sections["SceneInfo"], keep_recall=True):
         raise ValueError("The current scene info has Individual Fade or other non-factory settings; storing them is not verified")
-    _fill_info(filled, source, sections, title, comment, now or datetime.now(timezone.utc))
+    _fill_info(filled, source, sections, title, comment, now or datetime.now(timezone.utc), show.model)
     records = {}
     for part in source.records:
         if part.tag in MMS_TAGS:
@@ -367,8 +366,6 @@ def _build_scene(show: ShowFile, title: str, comment: str, now: datetime | None,
 
 def _stored(show: ShowFile, number: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """(state, scene) for one existing bank A scene."""
-    if show.model != "DM7":
-        raise ValueError("Changing scenes is only verified for DM7")
     state = settings(show)
     if any(scene["bank"] != "A" for scene in state["scenes"]):
         raise ValueError("The show has bank B scenes; only bank A is verified")
@@ -595,6 +592,7 @@ def fade_settings(show: ShowFile, number: str) -> dict[str, Any]:
     base = (("Fading", 0),)
     channels = {}
     for target, (collection, count, stride) in FADE_TARGETS.items():
+        count = models.INPUTS[show.model] if target == "input" else count
         channels[target] = [n + 1 for n in range(count)
                             if any(_read(inner, section, base + ((collection, n * stride + i),), "On") for i in range(stride))]
     return {"scene": number, "title": scene["title"], "fade_on": bool(_read(inner, section, base, "On")),
@@ -623,6 +621,10 @@ def set_fade(show: ShowFile, number: str, fade_on: bool | None = None, seconds: 
         collection, count, stride = FADE_TARGETS[target]
         if any(type(n) is not int or not 1 <= n <= count for n in numbers):
             raise ValueError(f"{target} needs numbers from 1 to {count}")
+        if target == "input":
+            count = models.INPUTS[show.model]
+            if any(n > count for n in numbers):
+                raise ValueError(f"input needs numbers from 1 to {count}")
         for n in range(count):
             values += [(base + ((collection, n * stride + i),), "On", int(n + 1 in numbers)) for i in range(stride)]
     result, changed = _change_info(show, state, scene, values)

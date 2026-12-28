@@ -659,8 +659,8 @@ def _downgrade(value: Any) -> Any:
 
 
 def _for_version(value: Any) -> Any:
-    """The Editor evidence covers TESTED_VERSIONS only, so nothing is "confirmed" for another version."""
-    if session.history and session.show.header.version_bytes not in TESTED_VERSIONS:
+    """The Editor evidence covers a DM7 in TESTED_VERSIONS only, so nothing else is "confirmed"."""
+    if session.history and (session.show.header.version_bytes not in TESTED_VERSIONS or session.show.model != "DM7"):
         return _downgrade(value)
     return value
 

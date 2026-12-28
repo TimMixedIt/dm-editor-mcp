@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from . import models
 from .fields import decode_source
 from .mbdf import FILE_TAG, MMS_TAGS, Budget, Collection, Container, Record, Section
 from .scenes import _entries, _read, _replace, _set, _text
@@ -107,7 +108,7 @@ def _current(show: ShowFile) -> tuple[Container, dict[str, Section]]:
 
 def _sides(show: ShowFile, channel: int) -> list[int]:
     """[channel] for a mono input, [left, right] for either side of a stereo pair."""
-    if show.model != "DM7":
+    if show.model not in models.MODELS:
         raise ValueError("User presets are only verified for DM7")
     count = len(show.input_channel_names)
     if type(channel) is not int or not 1 <= channel <= count:

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from . import models
 from .mbdf import FILE_TAG, MMS_TAGS, Budget, Container, Record, Section
 from .presets import _all_copies, _entry, _files, _layout, _list_edit, _listing, _setup
 from .scenes import _read, _replace, _set, _text
@@ -34,7 +35,7 @@ LIBRARIES = {"peq": _Library("peq", "Lib/PEQ", "PEQ", "GEQ", 4), "fx": _Library(
 
 
 def _library(show: ShowFile, library: str) -> _Library:
-    if show.model != "DM7":
+    if show.model not in models.MODELS:
         raise ValueError("User presets are only verified for DM7")
     if library not in LIBRARIES:
         raise ValueError(f"The library must be one of {', '.join(LIBRARIES)}")

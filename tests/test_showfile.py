@@ -165,12 +165,18 @@ class ShowFileTests(unittest.TestCase):
         renamed = source.rename_input_channel(1, "MCPCH01")
         self.assertEqual([snapshot.names()[0] for snapshot in renamed._current], ["MCPCH01", "MCPCH01"])
 
-    def test_refuses_writing_other_versions_and_dm7_compact(self):
-        for options in ({"model": "DM7C", "count": 72}, {"version": b"V\x01\x05\0"}):
-            source = ShowFile.from_bytes(make_show(**options))
-            self.assertEqual(len(source.input_channel_names), options.get("count", 120))
-            with self.subTest(options=options), self.assertRaises(FormatError):
-                source.rename_input_channel(1, "MCPCH01")
+    def test_refuses_writing_other_versions(self):
+        source = ShowFile.from_bytes(make_show(version=b"V\x01\x05\0"))
+        with self.assertRaises(FormatError):
+            source.rename_input_channel(1, "MCPCH01")
+
+    def test_writes_a_dm7_compact_as_experimental_within_its_72_channels(self):
+        source = ShowFile.from_bytes(make_show(model="DM7C"))  # the file keeps all 120 channels
+        self.assertEqual(len(source.input_channel_names), 72)
+        self.assertEqual(source.rename_input_channel(72, "LAST72").input_channel_names[-1], "LAST72")
+        self.assertEqual({c.status for c in source.capabilities()}, {"experimental"})
+        with self.assertRaises(ValueError):
+            source.rename_input_channel(73, "HIDDEN")
 
     def test_writes_a_later_minor_version_as_experimental(self):
         source = ShowFile.from_bytes(make_show(version=b"V\x02\x01\0"))

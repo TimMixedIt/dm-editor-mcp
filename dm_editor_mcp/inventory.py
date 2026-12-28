@@ -220,7 +220,9 @@ _ROWS: tuple[tuple, ...] = (
      "Funktion und Farbe; nur Funktionen aus Katalog und geöffneter Show", "m510-surface-lib, m511-surface-editor", "test_user_keys.py",
      "E/F-Bänke 2 und 3 experimentell (der Editor zeigte nur Bank 1, Jog Wheel Target DAW)"),
     # Formate
-    ("Formate", "DM7 Compact", "", True, False, U, "-", "", "", "", "Reader erkennt DM7C, Writer lehnt ab"),
+    ("Formate", "DM7 Compact", "open_show, save_show_as", True, True, E, "Current/Setup/Scn/Lib",
+     "Kanal 72, Bus, Sends, DCA, Gate, Rack, FX, Custom Fader, Patch, Recall Safe, Szene, Preset (DM Editor 2.0.2)", "m600-compact-lib, m601-compact-rt", "test_compact.py",
+     "nur ein Roundtrip; nicht jedes Werkzeug geprüft; Port-Grenzen laut Handbuch, nicht im Editor abgelesen"),
     ("Formate", ".dm7f und andere Versionen", "", False, False, U, "-", "", "", "", ""),
 )
 

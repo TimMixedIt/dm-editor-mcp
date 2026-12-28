@@ -2,7 +2,7 @@
 
 Modell DM7, DMXF V2.00 / DM Editor 2.0.0. Erzeugt mit `python -m dm_editor_mcp.inventory` aus `dm_editor_mcp/inventory.py`.
 
-**Abdeckung: 68 von 74 Bedienvorgängen bestätigt (92 %)**, 1 experimentell, 5 unbekannt. Die Zählung enthält nur, was das Repo als offen nennt. Editor-Seiten, die noch niemand angesehen hat, fehlen, die Gesamtzahl ist also eine Untergrenze.
+**Abdeckung: 68 von 74 Bedienvorgängen bestätigt (92 %)**, 2 experimentell, 4 unbekannt. Die Zählung enthält nur, was das Repo als offen nennt. Editor-Seiten, die noch niemand angesehen hat, fehlen, die Gesamtzahl ist also eine Untergrenze.
 
 `confirmed` = Editor-Roundtrip belegt, `experimental` = Bibliothek schreibt, kein Roundtrip, `unbekannt` = kein Tool oder kein Beleg.
 
@@ -138,7 +138,7 @@ Modell DM7, DMXF V2.00 / DM Editor 2.0.0. Erzeugt mit `python -m dm_editor_mcp.i
 
 | Vorgang | Tool | Status | Bereich | Getestet | Fixture | Test | Offen |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| DM7 Compact | – | unbekannt | - | – | – | – | Reader erkennt DM7C, Writer lehnt ab |
+| DM7 Compact | open_show, save_show_as | experimental | Current/Setup/Scn/Lib | Kanal 72, Bus, Sends, DCA, Gate, Rack, FX, Custom Fader, Patch, Recall Safe, Szene, Preset (DM Editor 2.0.2) | m600-compact-lib, m601-compact-rt | test_compact.py | nur ein Roundtrip; nicht jedes Werkzeug geprüft; Port-Grenzen laut Handbuch, nicht im Editor abgelesen |
 | .dm7f und andere Versionen | – | unbekannt | - | – | – | – | – |
 
 ## Rückfragen / Änderungswünsche

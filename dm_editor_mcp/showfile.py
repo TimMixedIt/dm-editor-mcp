@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import TYPE_CHECKING, Iterator
 
+from . import models
 from .channel import (
     Capability, InputDifference, InputEdit, InputParameter, InputSource, InputValue, LEGACY_AES,
     PortKind, decode_input, encode_input, input_capabilities, locate_input, read_stereo_pair,
@@ -98,11 +99,11 @@ class ShowFile:
             raise FormatError("ProjectInfo or the current mixing backup is missing")
         model = _text(outer.data[project.text_slice((("Info", 0),), "ProductSubName", 32)])
         family = _text(outer.data[project.text_slice((("Info", 0),), "ProductName", 32)])
-        if family != "DM7" or model not in ("DM7", "DM7C"):
+        if family != "DM7" or model not in models.MODELS:
             raise FormatError(f"Unsupported product model: {family}/{model}")
-        names = current[CURRENT].names()
+        names = current[CURRENT].names()[:models.INPUTS[model]]  # a Compact file also stores the hidden channels
         snapshots = tuple(current[name] for name in (CURRENT, CURRENT_OLD) if name in current)
-        if CURRENT_OLD in current and len(current[CURRENT_OLD].names()) != len(names):
+        if CURRENT_OLD in current and len(current[CURRENT_OLD].names()) != len(current[CURRENT].names()):
             raise FormatError("The current and previous backups have different input counts")
         return cls(outer.header, model, names, Validation(entry_count + 1, entry_count, section_count), outer, snapshots)
 
@@ -182,6 +183,10 @@ class ShowFile:
                 raise ValueError(f"Repeated setting {edit.parameter} for input {edit.channel}")
             targets.add(key)
             new = encode_input(edit.parameter, edit.value)
+            if edit.parameter in (InputParameter.PATCH, InputParameter.PATCH_B):
+                source = decode_input(edit.parameter, new)
+                if source.port is not None:
+                    models.check_source(self.model, source.kind.value, source.port)
             before = self.input_value(edit.channel, edit.parameter)
             after = decode_input(edit.parameter, new)
             if before == after:

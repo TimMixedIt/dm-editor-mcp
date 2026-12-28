@@ -92,7 +92,10 @@ Speichere im DM Editor eine leere oder vorhandene Show als `.dmxf` und nenne dem
 | DM7, `.dmxf` V2.00, DM Editor 2.0.0 | getestet |
 | DM7, `.dmxf` V2.02, DM Editor 2.0.2 | in Stichproben getestet, gilt wie V2.00 |
 | Andere neuere Unterversionen (V2.01 …) | nutzbar, aber jede Änderung gilt als `experimental` |
-| DM7 Compact, ältere oder andere Hauptversionen, `.dm7f` | nicht unterstützt |
+| DM7 Compact | nutzbar, gilt als `experimental` |
+| DM5, DM5 Compact, ältere oder andere Hauptversionen, `.dm7f` | nicht unterstützt |
+
+Bei der DM7 Compact lehnt der Server Änderungen ab, die dort nicht existieren: Input-Kanäle über 72, OMNI-Eingänge über 16, AES-Eingänge, AES-Ausgänge 3 und 4 sowie Bay L.
 
 Beim Öffnen vergleicht der Server den Aufbau der Datei mit dem getesteten Stand und meldet abweichende Abschnitte (`compatibility`). Der Vergleich erkennt geänderte Strukturen, aber keine geänderte Bedeutung eines Werts.
 

@@ -778,3 +778,11 @@ Sechs von der Bibliothek erzeugte V2.00-Shows wurden geladen und zurückgespeich
 Gegenprobe mit einer V2.02-Datei: Der MCP-Server öffnete die sechs gespeicherten Dateien und las sie mit 26 Lese-Tools ohne Fehler. In der V2.02-Fassung von `m105` änderte er Name, Fader, Pan, Gain, Polarität, Kanal-EQ, Dynamics, Send, Bus-Name, DCA-Zuweisung und FX-Slot und speicherte eine neue Szene (`v202-server-edit`). Der Editor 2.0.2 lud die Datei, zeigte die Szene und den neuen Kanalnamen und speicherte sie mit unverändertem Inhalt zurück.
 
 **Abnahmegrenzen.** Stichprobe, nicht jede Schreibfunktion wurde einzeln wiederholt. Plugin-Panels wurden unter 2.0.2 nicht geöffnet; ob REV-X, OpenDeck, Auto Synth und Ens. Detune den Editor 2.0.2 noch beenden, ist offen.
+
+## DM7 Compact am 28. Dezember 2026
+
+DM Editor 2.0.2 auf dem Mac, Mixer-Typ im Startfenster gewählt. Eine DM7-Testshow, als DM7 Compact geladen und gespeichert, unterscheidet sich in den verglichenen Schema-Feldern nur in `ProductSubName` (`DM7C`) der gespeicherten Szenen; die Sektionen behalten die DM7-Größen. DM5 und DM5 Compact (`ProductName` `DM5`) nutzen dieselben Layouts und werden weiter abgelehnt.
+
+Roundtrip: `m600-compact-lib` (vom Server erzeugt: Kanal 71/72 mit Name, Farbe, Fader, Patch, Polarität, Gain, Delay, EQ, Send, To Stereo, DCA und Gate, Bus 48, Premium Rack, FX, Custom Fader Bay C, OMNI- und AES-Ausgang, Recall Safe, Szene, Anwender-Preset) im Editor als DM7 Compact geladen und gespeichert (`m601-compact-rt`). Sichtprüfung von CH72 passte. Der Vergleich aller Schema-Felder zeigt nur drei Abweichungen in `ConsoleSetup` (ausgewählter Kanal und Fader-Bank im Editor).
+
+Grenzen: Die Port-Grenzen (16 OMNI-Eingänge, kein AES-Eingang, AES-Ausgang 1–2, keine Bay L) stammen aus dem Handbuch DM7 / DM7 Compact. Am Pult ist nichts geprüft. Alle Änderungen an Compact-Dateien bleiben `experimental`.

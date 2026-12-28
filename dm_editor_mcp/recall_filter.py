@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import scenes
+from . import models
 from .mbdf import MMS_TAGS, Budget, Container, Section
 from .showfile import ShowFile
 
@@ -202,8 +203,15 @@ def _setup(show: ShowFile) -> tuple[Container, Section]:
 
 
 def _check_model(show: ShowFile) -> None:
-    if show.model != "DM7":
+    if show.model not in models.MODELS:
         raise ValueError("Recall Safe and Focus are only verified for DM7")
+
+
+def _check_inputs(show: ShowFile, items: list[dict[str, Any]]) -> None:
+    for item in items:
+        number = item.get("number")
+        if item.get("target") == "input" and type(number) is int and number > models.INPUTS[show.model]:
+            raise ValueError(f"input needs a number from 1 to {models.INPUTS[show.model]}")
 
 
 def safe_settings(show: ShowFile) -> dict[str, Any]:
@@ -229,6 +237,7 @@ def set_safe(show: ShowFile, items: list[dict[str, Any]]) -> tuple[ShowFile, dic
     _check_model(show)
     if not items:
         raise ValueError("Give at least one object")
+    _check_inputs(show, items)
     plan = []
     for item in items:
         target, on, parameters = item.get("target"), item.get("on"), item.get("parameters")
@@ -346,6 +355,7 @@ def set_focus(show: ShowFile, number: str, items: list[dict[str, Any]] | None = 
     scenes._writable(number, scene)
     if focus_on is None and not items:
         raise ValueError("Give focus_on, objects or both")
+    _check_inputs(show, items or [])
     plan = []
     for item in items or []:
         target, on, parameters = item.get("target"), item.get("on"), item.get("parameters")

@@ -13,6 +13,7 @@ from collections.abc import Iterable
 import re
 from typing import Any
 
+from . import models
 from .mbdf import Budget, Collection, Container, FILE_TAG, FormatError, MMS_TAGS, Parameter, Record, Section
 from .showfile import ShowFile
 
@@ -353,6 +354,7 @@ def edit_fields(show: ShowFile, edits: Iterable[FieldEdit], *, limit: int = MAX_
     edits = list(edits)
     if not 1 <= len(edits) <= limit:
         raise ValueError(f"A batch needs 1 to {limit} changes")
+    models.check_edits(show.model, edits)
     replacements: dict[Record, bytearray] = {}
     differences: list[FieldDifference] = []
     targets: set[tuple[str, str, str, int]] = set()
