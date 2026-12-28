@@ -768,3 +768,13 @@ DM7, DMXF V2.00, DM Editor 2.0.0, offline, Bedienung per Computer Use (Setup →
 - **`m510-surface-lib`** (Bibliothek): Knobs Bank 4 A–D, Encoder Mode 1 auf „No Assign“, DM7-Control-Tasten D1, D12, E1, F2 und Knob 1, Main A–D und Plus-One. Mit „Load with System Setting“ geladen zeigte der Editor Knobs, Encoder, Tasten, Knob und Main A–D wie geschrieben. Die Bänke 1–3 der Knobs und die Encoderliste waren unverändert. Plus-One und die eigene Knob-Beschriftung zeigt der Editor offline nicht.
 - **`m511-surface-editor`** (`m510` im Editor, danach Send Main, Selected CH, S.MON, I.MAIN und I.REV auf Bay L, L1, Reihe C gelegt und mit File → Save gespeichert): daraus stammen die fünf Codes. Knobs, Encoder, Tasten, Main und Plus-One sind gegenüber `m510` unverändert.
 - **`m512-surface-kinds-lib`** (Bibliothek, aus `m511`): die fünf neuen Arten in umgekehrter Reihenfolge auf Reihe D. Der Editor zeigte sie so an. **`m513-surface-kinds-rt`** ist die gespeicherte Datei nach File → Save.
+
+## DM Editor 2.0.2 am 28. Dezember 2026
+
+DM7, DM Editor 2.0.2 auf macOS, offline, Bedienung per Computer Use, jeweils **Load with System Setting** und File → Save. 2.0.2 schreibt den Header `56 02 02 00` (V2.02). Alle Abschnittslayouts stimmen mit der V2.00-Referenz überein (`compat`).
+
+Sechs von der Bibliothek erzeugte V2.00-Shows wurden geladen und zurückgespeichert: `m105-probeshow-fix`, `m180-rest-lib`, `m320-scnx-lib`, `m365-ins-points-lib`, `m481-peqfx-lib`, `m512-surface-kinds-lib`. Der Editor zeigte keine Fehlermeldung. Alle inneren Einträge stimmen bis auf Versionsbyte und Save-ID mit der Bibliotheksausgabe überein. Außen unterscheiden sich nur diese Metadaten, der Projektzeitstempel und bei Library-Dateien Reihenfolge und Kompression der Einträge.
+
+Gegenprobe mit einer V2.02-Datei: Der MCP-Server öffnete die sechs gespeicherten Dateien und las sie mit 26 Lese-Tools ohne Fehler. In der V2.02-Fassung von `m105` änderte er Name, Fader, Pan, Gain, Polarität, Kanal-EQ, Dynamics, Send, Bus-Name, DCA-Zuweisung und FX-Slot und speicherte eine neue Szene (`v202-server-edit`). Der Editor 2.0.2 lud die Datei, zeigte die Szene und den neuen Kanalnamen und speicherte sie mit unverändertem Inhalt zurück.
+
+**Abnahmegrenzen.** Stichprobe, nicht jede Schreibfunktion wurde einzeln wiederholt. Plugin-Panels wurden unter 2.0.2 nicht geöffnet; ob REV-X, OpenDeck, Auto Synth und Ens. Detune den Editor 2.0.2 noch beenden, ist offen.
