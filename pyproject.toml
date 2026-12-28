@@ -1,0 +1,27 @@
+[project]
+name = "dm-editor-mcp"
+version = "0.1.0"
+description = "Unofficial MCP server for offline editing of Yamaha DM7 showfiles"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "LICENSES/*"]
+requires-python = ">=3.11"
+dependencies = ["mcp>=2,<3"]
+
+[project.scripts]
+dm-editor-mcp = "dm_editor_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["dm_editor_mcp", "dm_editor_mcp.knowledge"]
+
+[tool.setuptools.package-data]
+dm_editor_mcp = ["*.json", "*.dm7p", "knowledge/*"]
+
+[dependency-groups]
+dev = [
+    "pyyaml>=6.0.5",
+]

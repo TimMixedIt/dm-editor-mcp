@@ -1,0 +1,10 @@
+__pycache__/
+fixtures/local/
+receipts/
+review-receipts/
+graphify-out/
+*.egg-info/
+build/
+dist/
+.venv/
+.serena/

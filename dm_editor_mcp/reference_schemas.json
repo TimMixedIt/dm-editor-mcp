@@ -1,0 +1,42 @@
+{
+ "ConsoleSetup": [
+  "8416282a51feb40c09608969c08adb83"
+ ],
+ "FX": [
+  "2be0f445cb296b3fa519876e2b1f0e8c",
+  "53e0ba81e00b95ffcfd6989dff38e701"
+ ],
+ "Mixing": [
+  "1ab45b366b8df833741a400af4dadd1e",
+  "1f499a31e014c20579581d617520291b",
+  "957ba802ed10ffc405eed96127e68f6b",
+  "9da3b2a62434db81998bffd344e53e6b",
+  "f7ed2699c2e079861a34748aebedb21a",
+  "fd15ed55bd41ac20d8eccd844146d32e"
+ ],
+ "PremiumRack": [
+  "aee8c1abb24bcd1cdd304a4d363a3ad9"
+ ],
+ "PresetInfo": [
+  "7a4e73d77aa76fbfa34115335c560239"
+ ],
+ "PresetList": [
+  "f7974750bb6167b036bb03298bb9e377"
+ ],
+ "Processing": [
+  "83946ba386eca6078322997581b6c69e",
+  "e4d164569577f0da986cfdf6a8b14d7a"
+ ],
+ "ProjectInfo": [
+  "657c94ebc67c1a25fc13a230b8a9fc6f"
+ ],
+ "SceneInfo": [
+  "a894d86a9cb95d630264bab99e719a26"
+ ],
+ "SceneList": [
+  "0c6223f2fe8b5b930cad85ef7c1b2731"
+ ],
+ "Setup": [
+  "207ffc0a54db7c41a21fb2d748e63a6b"
+ ]
+}

@@ -1,0 +1,163 @@
+{
+ "DVS": {
+  "in_ports": 0,
+  "meter_type": 0,
+  "out_ports": 0,
+  "port_offset": 0,
+  "with_recall": 0
+ },
+ "QL1": {
+  "in_ports": 32,
+  "meter_type": 1,
+  "out_ports": 32,
+  "port_offset": 16,
+  "with_recall": 1
+ },
+ "QL5": {
+  "in_ports": 64,
+  "meter_type": 1,
+  "out_ports": 64,
+  "port_offset": 32,
+  "with_recall": 1
+ },
+ "RMio64-D": {
+  "in_ports": 64,
+  "meter_type": 0,
+  "out_ports": 64,
+  "port_offset": 0,
+  "with_recall": 0
+ },
+ "RSio64-D": {
+  "in_ports": 64,
+  "meter_type": 0,
+  "out_ports": 64,
+  "port_offset": 0,
+  "with_recall": 0
+ },
+ "RUio0804-D": {
+  "in_ports": 4,
+  "meter_type": 1,
+  "out_ports": 8,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "RUio16-D": {
+  "in_ports": 16,
+  "meter_type": 0,
+  "out_ports": 16,
+  "port_offset": 0,
+  "with_recall": 0
+ },
+ "RUio1608SB-D": {
+  "in_ports": 8,
+  "meter_type": 1,
+  "out_ports": 16,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "RUio16FLX-D": {
+  "in_ports": 16,
+  "meter_type": 1,
+  "out_ports": 16,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "Ri8-D": {
+  "in_ports": 0,
+  "meter_type": 1,
+  "out_ports": 8,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "Rio1608-D": {
+  "in_ports": 8,
+  "meter_type": 1,
+  "out_ports": 16,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "Rio1608-D2": {
+  "in_ports": 8,
+  "meter_type": 1,
+  "out_ports": 16,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "Rio1608-D3": {
+  "in_ports": 10,
+  "meter_type": 1,
+  "out_ports": 16,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "Rio3224-D": {
+  "in_ports": 24,
+  "meter_type": 1,
+  "out_ports": 32,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "Rio3224-D2": {
+  "in_ports": 24,
+  "meter_type": 1,
+  "out_ports": 32,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "Rio3224-D3": {
+  "in_ports": 26,
+  "meter_type": 1,
+  "out_ports": 32,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "Ro8-D": {
+  "in_ports": 8,
+  "meter_type": 0,
+  "out_ports": 0,
+  "port_offset": 0,
+  "with_recall": 0
+ },
+ "Tio1608-D": {
+  "in_ports": 8,
+  "meter_type": 0,
+  "out_ports": 16,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "Tio1608-D2": {
+  "in_ports": 8,
+  "meter_type": 0,
+  "out_ports": 16,
+  "port_offset": 0,
+  "with_recall": 1
+ },
+ "XMV4140-D": {
+  "in_ports": 4,
+  "meter_type": 0,
+  "out_ports": 0,
+  "port_offset": 0,
+  "with_recall": 0
+ },
+ "XMV4280-D": {
+  "in_ports": 4,
+  "meter_type": 0,
+  "out_ports": 0,
+  "port_offset": 0,
+  "with_recall": 0
+ },
+ "XMV8140-D": {
+  "in_ports": 8,
+  "meter_type": 0,
+  "out_ports": 0,
+  "port_offset": 0,
+  "with_recall": 0
+ },
+ "XMV8280-D": {
+  "in_ports": 8,
+  "meter_type": 0,
+  "out_ports": 0,
+  "port_offset": 0,
+  "with_recall": 0
+ }
+}

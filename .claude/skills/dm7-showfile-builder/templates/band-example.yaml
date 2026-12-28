@@ -1,0 +1,160 @@
+# Beispiel-Setup "Example Band Setup.dmxf" (Yamaha DM7, Dez. 2026)
+# Als Vorlage für neue Bands kopieren. Werte = Startwerte, offline gesetzt.
+# Input-Patch macht der Engineer selbst und ist hier bewusst nicht enthalten.
+#
+# Schreibweisen folgen den Tools des dm-editor-mcp (Stand 68 Tools):
+#   Modulnamen wie list_rack_modules / list_fx_modules, Dynamics-Typen wie apply_dynamics,
+#   Farben wie get_capabilities, Quellen im Format der Source-Klasse ({kind, port, point}).
+# Welcher Block an welches Tool geht: references/tool-mapping.md.
+# Alles unter einem Schlüssel `offen` decken die Tools noch nicht ab oder ist im Original
+# nicht eindeutig. Diese Werte stammen unverändert aus dem Original und werden nicht geraten.
+
+meta:
+  band: Beispielband
+  console: Yamaha DM7
+  file: "Example Band Setup.dmxf"
+  input_fader: -32768        # apply_changes fader, -32768 = −∞ (FADER_OFF)
+  bus_fader_db: 0            # apply_buses fader_db
+
+# Gruppenfarben (Original: drums blue, spdsx orange, bass purple, gitarre yellow, keys green, vocals pink, fx cyan)
+colors: {drums: Blue, spdsx: Orange, bass: Purple, gitarre: Yellow, keys: Green, vocals: Pink, fx: null}
+offen_colors:
+  fx: "Original 'cyan' ist kein Tool-Wert (Blue, Orange, Yellow, Purple, SkyBlue, Pink, Red, Green, LtGreen, White, OFF). Im Editor nachsehen."
+
+# apply_buses (target bus): name, color, fader_db. MX-Nummern ab 1.
+buses:
+  - {mx: [1, 2],  name: Drums,    color: Blue,   offen: {signal: stereo, type: fixed, to_st_a: true, notes: "Dyn1 Diode aus, kein HPF"}}
+  - {mx: [3],     name: Bass,     color: Purple, offen: {signal: mono, type: fixed, to_st_a: true}}
+  - {mx: [4],     name: Key Lead, color: Pink,   offen: {signal: mono, type: fixed, to_st_a: false, notes: "Sidechain-Key-Bus, nur CH18 drauf"}}
+  - {mx: [5, 6],  name: Gitarre,  color: Yellow, offen: {signal: stereo, type: fixed, to_st_a: true}}
+  - {mx: [7, 8],  name: Keys,     color: Green,  offen: {signal: stereo, type: fixed, to_st_a: true}}
+  - {mx: [9, 10], name: Vocals,   color: Pink,   offen: {signal: stereo, type: fixed, to_st_a: true}}
+  - {mx: [45], name: FX Plate, color: null, offen: {type: vari, to_st_a: false, color: cyan}}
+  - {mx: [46], name: FX Room,  color: null, offen: {type: vari, to_st_a: false, color: cyan}}
+  - {mx: [47], name: FX Delay, color: null, offen: {type: vari, to_st_a: false, color: cyan}}
+  - {mx: [48], name: FX Hall,  color: null, offen: {type: vari, to_st_a: false, color: cyan}}
+
+# Pro Kanal:
+#   name, color        -> apply_changes (parameter name / color), fader = meta.input_fader
+#   routing            -> apply_channel_sends {target: MX, number, "on": true} (Fixed-Gruppenbusse)
+#   hpf, eq            -> apply_channel_eq ({kind: hpf, "on": true, freq_hz} bzw. {kind: band, ...})
+#   dyn                -> apply_dynamics (target channel, dyn 1/2, type, params)
+#   sends              -> apply_channel_sends {target: MX, number, level_db, "on": true}
+#   dca                -> apply_groups {kind: assign, group: dca, member: CH, index: ch, assigned: true}
+# eq: Frequenz und Gain aus dem Original. Band (1–4) und Q stehen dort nicht, beim Bauen festlegen.
+# dyn: `"on": true` (gequotet, YAML 1.1 liest on sonst als Boolean) ist aus der Skill-Tabelle abgeleitet (dort genannte Dynamics sind aktiv).
+channels:
+  - {ch: 1,  name: Kick In,  color: Blue, routing: [1], dca: 1, hpf: 38.7,
+     eq: [{freq_hz: 60, gain_db: 3.1}, {freq_hz: 355, gain_db: -3.8}, {freq_hz: 3550, gain_db: 3.1}],
+     dyn: [{dyn: 1, type: Gate, "on": true}, {dyn: 2, type: Comp 260, "on": true, params: {threshold_db: -17, ratio: 5}}],
+     sends: [{number: 46, level_db: -22}]}
+  - {ch: 2,  name: Kick Out, color: Blue, routing: [1], dca: 1, hpf: 32.5,
+     eq: [{freq_hz: 60, gain_db: 3.1}, {freq_hz: 355, gain_db: -3.8}, {freq_hz: 3550, gain_db: 3.1}],
+     dyn: [{dyn: 1, type: Gate, "on": true}, {dyn: 2, type: Comp 260, "on": true, params: {threshold_db: -14, ratio: 5}}]}
+  - {ch: 3,  name: SnareTop, color: Blue, routing: [1], dca: 1, hpf: 95,
+     eq: [{freq_hz: 190, gain_db: 1.9}, {freq_hz: 460, gain_db: -2.8}, {freq_hz: 5000, gain_db: 3.1}],
+     dyn: [{dyn: 1, type: Gate, "on": true}, {dyn: 2, type: Diode Bridge Comp, "on": true, params: {threshold_db: -12, ratio: 4, gain_db: 1.5}}],
+     sends: [{number: 46, level_db: -14}]}
+  - {ch: 4,  name: SnareBot, color: Blue, routing: [1], dca: 1, hpf: 183,
+     eq: [{freq_hz: 6000, gain_db: 2}],
+     dyn: [{dyn: 1, type: Gate, "on": true}, {dyn: 2, type: null, "on": true, params: {threshold_db: -10, ratio: 5}}],
+     offen: {dyn2_type: "Original 'Comp': Legacy Comp oder Comp 260"}}
+  - {ch: 5,  name: Sidesn,   color: Blue, routing: [1], dca: 1, hpf: 140,
+     eq: [{freq_hz: 5000, gain_db: 2}],
+     dyn: [{dyn: 1, type: Gate, "on": true}, {dyn: 2, type: null, "on": true, params: {threshold_db: -10, ratio: 5}}],
+     offen: {dyn2_type: "Original 'Comp': Legacy Comp oder Comp 260"}}
+  - {ch: 6,  name: HiHat,    color: Blue, routing: [1], dca: 1, hpf: 236}
+  - {ch: 7,  name: Tom 1,    color: Blue, routing: [1], dca: 1, hpf: 71,
+     eq: [{freq_hz: 420, gain_db: -3.8}, {freq_hz: 3550, gain_db: 2}],
+     dyn: [{dyn: 1, type: Expander, "on": true}, {dyn: 2, type: null, "on": true, params: {threshold_db: -8, ratio: 5}}],
+     sends: [{number: 46, level_db: -18}],
+     offen: {eq: "Original '~420'", dyn2_type: "Original 'Comp': Legacy Comp oder Comp 260"}}
+  - {ch: 8,  name: Tom 2,    color: Blue, routing: [1], dca: 1, hpf: 67,
+     eq: [{freq_hz: 420, gain_db: -3.8}, {freq_hz: 3550, gain_db: 2}],
+     dyn: [{dyn: 1, type: Expander, "on": true}, {dyn: 2, type: null, "on": true, params: {threshold_db: -10, ratio: 5}}],
+     sends: [{number: 46, level_db: -18}],
+     offen: {eq: "Original '~420'", dyn2_type: "Original 'Comp': Legacy Comp oder Comp 260"}}
+  - {ch: 9,  name: OH SR,    color: Blue, routing: [1], dca: 1, hpf: 145,
+     eq: [{freq_hz: 434, gain_db: -1.9}, {freq_hz: 10300, gain_db: 2, shelf: true}]}
+  - {ch: 10, name: OH SL,    color: Blue, routing: [1], dca: 1, hpf: 145,
+     eq: [{freq_hz: 434, gain_db: -1.9}, {freq_hz: 10300, gain_db: 2, shelf: true}]}
+  - {ch: 11, name: SPDSX L,  color: Orange, routing: [1], dca: 1, hpf: 42.5,
+     dyn: [{dyn: 1, type: Comp 260, "on": true, params: {threshold_db: -6, ratio: 16}}]}
+  - {ch: 12, name: SPDSX R,  color: Orange, routing: [1], dca: 1, hpf: 42.5,
+     dyn: [{dyn: 1, type: Comp 260, "on": true, params: {threshold_db: -6, ratio: 16}}]}
+  - {ch: 13, name: Bass,     color: Purple, routing: [3], dca: 2, hpf: 36.5,
+     eq: [{freq_hz: 77, gain_db: 2}, {freq_hz: 259, gain_db: -1.9}, {freq_hz: 818, gain_db: 1.6}],
+     dyn: [{dyn: 2, type: Diode Bridge Comp, "on": true, params: {threshold_db: -10, ratio: 4, gain_db: 2}}]}
+  - {ch: 14, name: Gitarre,  color: Yellow, routing: [5], dca: 3, hpf: 100,
+     eq: [{freq_hz: 434, gain_db: -1.9}, {freq_hz: 3550, gain_db: -1.9}],
+     dyn: [{dyn: 1, type: null, "on": true, params: {threshold_db: -8, ratio: 4.8}}],
+     sends: [{number: 48, level_db: -20}],
+     offen: {dyn1_type: "Original 'Comp': Legacy Comp oder Comp 260 (DYN1-Werksstand ist Gate)"}}
+  - {ch: 15, name: Keys L,   color: Green, routing: [7], dca: 4, hpf: 61.3,
+     eq: [{freq_hz: 315, gain_db: -1.9}],
+     sends: [{number: 48, level_db: -20}]}
+  - {ch: 16, name: Keys R,   color: Green, routing: [7], dca: 4}
+  - {ch: 17, name: Voc SR,   color: Pink, routing: [9], dca: 5, hpf: 118,
+     eq: [{freq_hz: 315, gain_db: -3}, {freq_hz: 2900, gain_db: 1.6}, {freq_hz: 10300, gain_db: 2}],
+     dyn: [{dyn: 1, type: null, "on": true, params: {threshold_db: -12, ratio: 4.8}}],
+     sends: [{number: 45, level_db: -18}],
+     offen: {dyn1_type: "Original 'Comp': Legacy Comp oder Comp 260 (DYN1-Werksstand ist Gate)"}}
+  - {ch: 18, name: Lead Voc, color: Pink, routing: [9, 4], dca: 5, hpf: 100,
+     eq: [{freq_hz: 315, gain_db: -3}, {freq_hz: 2900, gain_db: 2}, {freq_hz: 10300, gain_db: 2}],
+     dyn: [{dyn: 1, type: Diode Bridge Comp, "on": true, params: {threshold_db: -11, ratio: 2, gain_db: 2}}, {dyn: 2, type: De-Esser, "on": true}],
+     sends: [{number: 45, level_db: -14}, {number: 47, level_db: -18}]}
+  - {ch: 19, name: Voc SL,   color: Pink, routing: [9], dca: 5, hpf: 118,
+     eq: [{freq_hz: 315, gain_db: -3}, {freq_hz: 2900, gain_db: 1.6}, {freq_hz: 10300, gain_db: 2}],
+     dyn: [{dyn: 1, type: null, "on": true, params: {threshold_db: -12, ratio: 4.8}}],
+     sends: [{number: 45, level_db: -18}],
+     offen: {dyn1_type: "Original 'Comp': Legacy Comp oder Comp 260 (DYN1-Werksstand ist Gate)"}}
+
+# edit_stereo_pair: source gibt seine Mischwerte an partner weiter (vor EQ/Dynamics/Sends ausführen).
+stereo_pairs:
+  - {source: 9,  partner: 10, paired: true}
+  - {source: 11, partner: 12, paired: true}
+  - {source: 15, partner: 16, paired: true}
+
+# apply_fx_slots: Stereo-Module (2 Slot-Einheiten) auf ungeraden Slots. Eingang = Mix-Bus (Source kind mix).
+fx:
+  - {slot: 1, module: HD Plate,            input_l: {kind: mix, port: 45}}
+  - {slot: 3, module: R3 Room,             input_l: {kind: mix, port: 46}}
+  - {slot: 5, module: Analog Delay Modern, input_l: {kind: mix, port: 47}, offen: {tempo: Tempo 1, sync: true, note: "1/4"}}
+  - {slot: 7, module: HD Hall,             input_l: {kind: mix, port: 48}}
+offen_fx:
+  input_r: "Original nennt nur einen Eingang je FX (MX45–48). Ob input_r ebenfalls auf dasselbe MX gehört, ist offen."
+  returns: "FX1 L/R -> CH21/22 Plate L/R, FX3 -> CH23/24 Room, FX5 -> CH25/26 Delay, FX7 -> CH27/28 Hall. FX-Ausgänge als Input-Quelle kennt die Source-Klasse nicht."
+
+# Returns CH21–28: Namen, Farbe, Fader per apply_changes, DCA 6 per apply_groups.
+fx_returns:
+  channels: [{ch: 21, name: Plate L}, {ch: 22, name: Plate R}, {ch: 23, name: Room L}, {ch: 24, name: Room R},
+             {ch: 25, name: Delay L}, {ch: 26, name: Delay R}, {ch: 27, name: Hall L}, {ch: 28, name: Hall R}]
+  fader: -32768
+  dca: 6
+  offen: {pan: "L63/R63 (bestätigt ist nur −10..10)", to_st_a: true, color: cyan}
+
+# apply_rack_slots: rack a–d, slot 1–16 = erste Slot-Einheit. DSP 21/64.
+# input_l / input_r = InputPort 1/2. Bei Dual-Modulen ist das Seite A / B (Annahme, im Editor nicht separat geprüft).
+premium_rack:
+  - {rack: a, slot: 1,  module: Portico5045 Dual, input_l: {kind: ins_ch, port: 18, point: A}}
+  - {rack: a, slot: 5,  module: U76 Dual,         input_l: {kind: ins_ch, port: 13, point: A}}
+  - {rack: a, slot: 8,  module: BussComp369 St,   input_l: {kind: ins_mx, port: 1, point: A}, input_r: {kind: ins_mx, port: 2, point: A}}
+  - {rack: a, slot: 11, module: DynamicEQ4 St,    input_l: {kind: ins_mx, port: 9, point: A}, input_r: {kind: ins_mx, port: 10, point: A}}
+  - {rack: b, slot: 1,  module: Opt-2A Dual,      input_l: {kind: ins_ch, port: 18, point: B}, offen: {peak_reduction: "~10.5"}}
+  - {rack: b, slot: 5,  module: DynamicEQ4 St,    input_l: {kind: ins_mx, port: 5, point: A}, input_r: {kind: ins_mx, port: 6, point: A},
+     offen: {key_in: MX4, band_c: {freq: 2.5k, q: 1.82, ratio: "1.28:1", thr: -30, key: EXT, speed: SLOW}}}
+  - {rack: b, slot: 8,  module: DynamicEQ4 St,    input_l: {kind: ins_mx, port: 7, point: A}, input_r: {kind: ins_mx, port: 8, point: A},
+     offen: {key_in: MX4, band_c: {freq: 2.5k, q: 1.82, ratio: "1.28:1", thr: -30, key: EXT, speed: SLOW}}}
+offen_inserts: "Insert-Rückweg nur für Rack a (apply_insert). Die Module in Rack b (Opt-2A, DynamicEQ4 auf MX5–8) haben mit den Tools keinen Rückweg."
+
+# apply_groups: {kind: dca, number, name, color} plus {kind: assign, ...} je Mitglied.
+dcas:
+  - {number: 1, name: Drums,   color: Blue,   members: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+  - {number: 2, name: Bass,    color: Purple, members: [13]}
+  - {number: 3, name: Gitarre, color: Yellow, members: [14]}
+  - {number: 4, name: Keys,    color: Green,  members: [15, 16]}
+  - {number: 5, name: Vocals,  color: Pink,   members: [17, 18, 19]}
+  - {number: 6, name: FX,      color: null,   members: [21, 22, 23, 24, 25, 26, 27, 28], offen: {color: cyan}}
+
+offen_user_keys:
+  - {bank: A, key: 6, function: Tap Tempo, target: Tempo 1}
