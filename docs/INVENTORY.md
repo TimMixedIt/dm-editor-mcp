@@ -2,7 +2,7 @@
 
 Modell DM7, DMXF V2.00 / DM Editor 2.0.0. Erzeugt mit `python -m dm_editor_mcp.inventory` aus `dm_editor_mcp/inventory.py`.
 
-**Abdeckung: 68 von 76 Bedienvorgängen bestätigt (89 %)**, 4 experimentell, 4 unbekannt. Die Zählung enthält nur, was das Repo als offen nennt. Editor-Seiten, die noch niemand angesehen hat, fehlen, die Gesamtzahl ist also eine Untergrenze.
+**Abdeckung: 71 von 76 Bedienvorgängen bestätigt (93 %)**, 1 experimentell, 4 unbekannt. Die Zählung enthält nur, was das Repo als offen nennt. Editor-Seiten, die noch niemand angesehen hat, fehlen, die Gesamtzahl ist also eine Untergrenze.
 
 `confirmed` = Editor-Roundtrip belegt, `experimental` = Bibliothek schreibt, kein Roundtrip, `unbekannt` = kein Tool oder kein Beleg.
 
@@ -138,9 +138,9 @@ Modell DM7, DMXF V2.00 / DM Editor 2.0.0. Erzeugt mit `python -m dm_editor_mcp.i
 
 | Vorgang | Tool | Status | Bereich | Getestet | Fixture | Test | Offen |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| DM7 Compact | open_show, save_show_as | experimental | Current/Setup/Scn/Lib | Kanal 72, Bus, Sends, DCA, Gate, Rack, FX, Custom Fader, Patch, Recall Safe, Szene, Preset (DM Editor 2.0.2) | m600-compact-lib, m601-compact-rt | test_compact.py | nur ein Roundtrip; nicht jedes Werkzeug geprüft; Port-Grenzen laut Handbuch, nicht im Editor abgelesen |
-| DM5 | open_show, save_show_as | experimental | Current/Setup/Scn/Lib | letzter Kanal, Bus 24, Sends, DCA 12, Gate, FX, Custom Fader, Patch, Recall Safe, Szene, Fade, Preset (DM Editor 2.0.2) | m611-dm5-lib | test_dm5.py | nur ein Roundtrip; nicht jedes Werkzeug geprüft; Premium Rack (PY-DSP-Karte) wird nicht geschrieben; nichts am Pult geprüft |
-| DM5 Compact | open_show, save_show_as | experimental | Current/Setup/Scn/Lib | letzter Kanal, Bus 24, Sends, DCA 12, Gate, FX, Custom Fader, Patch, Recall Safe, Szene, Fade, Preset (DM Editor 2.0.2) | m610-dm5c-lib | test_dm5.py | nur ein Roundtrip; nicht jedes Werkzeug geprüft; Premium Rack (PY-DSP-Karte) wird nicht geschrieben; nichts am Pult geprüft |
+| DM7 Compact | open_show, save_show_as | confirmed | Current/Setup/Scn/Lib | alle Schreibwerkzeuge inkl. Grenzwerten, Rack und FX mit Parametern (DM Editor 2.0.2); Ports im Editor nachgesehen | m600-compact-lib, m700–m704, m710, m711 | test_compact.py | Status je Funktion wie beim DM7; nichts am Pult geprüft |
+| DM5 | open_show, save_show_as | confirmed | Current/Setup/Scn/Lib | alle Schreibwerkzeuge inkl. Grenzwerten, FX mit Parametern (DM Editor 2.0.2) | m611-dm5-lib, m800–m804 | test_dm5.py | Status je Funktion wie beim DM7; Premium Rack (PY-DSP-Karte) wird nicht geschrieben; nichts am Pult geprüft |
+| DM5 Compact | open_show, save_show_as | confirmed | Current/Setup/Scn/Lib | alle Schreibwerkzeuge inkl. Grenzwerten, FX mit Parametern (DM Editor 2.0.2) | m610-dm5c-lib, m850–m854 | test_dm5.py | Status je Funktion wie beim DM7; Premium Rack (PY-DSP-Karte) wird nicht geschrieben; nichts am Pult geprüft |
 | .dm7f und andere Versionen | – | unbekannt | - | – | – | – | – |
 
 ## Rückfragen / Änderungswünsche

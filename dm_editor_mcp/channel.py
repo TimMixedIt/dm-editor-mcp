@@ -154,8 +154,8 @@ _SPECS = {
 
 
 def input_capabilities(model: str, version: str | None, revision: bytes) -> tuple[Capability, ...]:
-    supported = model == "DM7" and revision in TESTED_VERSIONS
-    # DM7 Compact, DM5 and DM5 Compact share the layout; their writes are experimental (see models.py).
+    # DM7 Compact, DM5 and DM5 Compact share the DM7 layout; their limits are enforced by models.py.
+    supported = model in models.MODELS and revision in TESTED_VERSIONS
     # Any other later minor version (V2.01 ...) stays usable, but only as experimental; see compat.py.
     usable = supported or (model in models.MODELS and (revision in TESTED_VERSIONS or (
         revision[:2] == DM7_V200[:2] and revision[2] > 0 and revision[3] == 0)))

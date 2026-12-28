@@ -170,20 +170,20 @@ class ShowFileTests(unittest.TestCase):
         with self.assertRaises(FormatError):
             source.rename_input_channel(1, "MCPCH01")
 
-    def test_writes_a_dm5_as_experimental_within_its_channels(self):
+    def test_writes_a_dm5_within_its_channels(self):
         for model, count in (("DM5", 60), ("DM5C", 48)):
             with self.subTest(model=model):
                 source = ShowFile.from_bytes(make_show(model=model))
                 self.assertEqual(len(source.input_channel_names), count)
-                self.assertEqual({c.status for c in source.capabilities()}, {"experimental"})
+                self.assertEqual({c.status for c in source.capabilities()}, {"confirmed"})
                 with self.assertRaises(ValueError):
                     source.rename_input_channel(count + 1, "x")
 
-    def test_writes_a_dm7_compact_as_experimental_within_its_72_channels(self):
+    def test_writes_a_dm7_compact_within_its_72_channels(self):
         source = ShowFile.from_bytes(make_show(model="DM7C"))  # the file keeps all 120 channels
         self.assertEqual(len(source.input_channel_names), 72)
         self.assertEqual(source.rename_input_channel(72, "LAST72").input_channel_names[-1], "LAST72")
-        self.assertEqual({c.status for c in source.capabilities()}, {"experimental"})
+        self.assertEqual({c.status for c in source.capabilities()}, {"confirmed"})
         with self.assertRaises(ValueError):
             source.rename_input_channel(73, "HIDDEN")
 

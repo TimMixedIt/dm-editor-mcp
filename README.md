@@ -92,7 +92,7 @@ Speichere im DM Editor eine leere oder vorhandene Show als `.dmxf` und nenne dem
 | DM7, `.dmxf` V2.00, DM Editor 2.0.0 | getestet |
 | DM7, `.dmxf` V2.02, DM Editor 2.0.2 | in Stichproben getestet, gilt wie V2.00 |
 | Andere neuere Unterversionen (V2.01 …) | nutzbar, aber jede Änderung gilt als `experimental` |
-| DM7 Compact, DM5, DM5 Compact | nutzbar, gilt als `experimental` |
+| DM7 Compact, DM5, DM5 Compact, DM Editor 2.0.2 | getestet, Status je Funktion wie beim DM7 |
 | Ältere oder andere Hauptversionen, `.dm7f` | nicht unterstützt |
 
 Bei den kleineren Modellen lehnt der Server Änderungen ab, die es dort nicht gibt:

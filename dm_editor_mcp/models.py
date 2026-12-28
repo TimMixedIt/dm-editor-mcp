@@ -2,8 +2,9 @@
 
 A DM7 Compact, DM5 or DM5 Compact file (DM Editor 2.0.2) differs from a DM7 file only in ProductName ("DM7" or "DM5")
 and ProductSubName; every section keeps the DM7 sizes, including what the model does not have. Writes to those hidden
-places are refused here. Limits: DM7 Compact from the Yamaha DM7 owner's manual, DM5 and DM5 Compact from Yamaha's
-specifications and the DM Editor 2.0.2 in DM5 mode (channel pages, patch dialogs, Custom Fader bays, rack page).
+places are refused here. Limits: from Yamaha's manual and specifications, checked in DM Editor 2.0.2 in the model's
+mode (DM5: channel pages, patch dialogs, Custom Fader bays, rack page; DM7 Compact: input and output patch, window
+title "BAY C").
 The Premium Rack of a DM5 needs a PY-DSP card, which a show file does not prove, so it is not written.
 """
 

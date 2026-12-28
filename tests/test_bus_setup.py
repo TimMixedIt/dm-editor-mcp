@@ -3,6 +3,7 @@ roundtrip m424-bs-lib -> m425-bs-rt of the back steps."""
 
 from pathlib import Path
 import unittest
+from unittest import mock
 
 from dm_editor_mcp import ShowFile, bus_setup, fields as f
 from dm_editor_mcp.compare import compare_shows
@@ -72,6 +73,13 @@ class ValidationTests(unittest.TestCase):
         rows = {row["pair"]: row for row in bus_setup.settings(back, "bus")}
         self.assertEqual(rows, {row["pair"]: row for row in bus_setup.settings(self.base, "bus")})
         self.assertEqual(bus_setup.settings(back, "matrix"), bus_setup.settings(self.base, "matrix"))
+
+    def test_smaller_models_write_only_their_own_channel_sends(self):
+        for model, inputs in (("DM7C", 72), ("DM5", 60), ("DM5C", 48)):
+            with self.subTest(model=model), mock.patch.object(ShowFile, "model", new_callable=mock.PropertyMock, return_value=model):
+                changes = bus_setup.edits(self.base, [{"pair": 3, "signal_type": "STEREO", "pan_link": True}])
+                channels = {int(e.path.split("[")[1].split("]")[0]) for e in changes if e.path.startswith("InputChannel[")}
+                self.assertEqual(channels, set(range(inputs)))
 
 
 class SettingsTests(unittest.TestCase):

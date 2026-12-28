@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import models
 from .fields import FieldEdit, read_fields
 from .showfile import ShowFile
 
@@ -66,6 +67,7 @@ def settings(show: ShowFile, target: str = "bus") -> list[dict[str, Any]]:
 def edits(show: ShowFile, items: list[dict[str, Any]], target: str = "bus") -> list[FieldEdit]:
     """item = {pair (odd first bus number), signal_type?: "STEREO"|"MONO_X2", bus_type?: "FIXED"|"VARI" (bus only),
     pan_link?: bool (bus only)}; only given fields change."""
+    channels = models.LIMITS[show.model].inputs  # sends of channels the model does not have stay untouched
     _check_target(target)
     if not items:
         raise ValueError("No pair given")
@@ -125,7 +127,7 @@ def edits(show: ShowFile, items: list[dict[str, Any]], target: str = "bus") -> l
             level, on = (0, 0) if bus_type == "FIXED" else (-32768, 1)
             for index in buses:
                 out.append(FieldEdit(SECTION, f"Mix[{index}]", "BusType", bus_type))
-            for channel in range(CHANNELS):
+            for channel in range(channels):
                 for index in buses:
                     out.append(FieldEdit(SECTION, f"InputChannel[{channel}]/ToMix[{index}]", "Level", level))
                     out.append(FieldEdit(SECTION, f"InputChannel[{channel}]/ToMix[{index}]", "On", on))
@@ -133,7 +135,7 @@ def edits(show: ShowFile, items: list[dict[str, Any]], target: str = "bus") -> l
             for index in buses:
                 out.append(FieldEdit(SECTION, f"Mix[{index}]/Signal[0]", "PanLink", 0))
         if pan_link:
-            pans = [row["value"] for row in read_fields(show, SECTION, f"InputChannel[0:{CHANNELS}]/ToStereo[0]", "Pan")]
+            pans = [row["value"] for row in read_fields(show, SECTION, f"InputChannel[0:{channels}]/ToStereo[0]", "Pan")]
             for index in buses:
                 out.append(FieldEdit(SECTION, f"Mix[{index}]/Signal[0]", "PanLink", 1))
             for channel, pan in enumerate(pans):

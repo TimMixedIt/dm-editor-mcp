@@ -785,7 +785,7 @@ DM Editor 2.0.2 auf dem Mac, Mixer-Typ im Startfenster gewählt. Eine DM7-Testsh
 
 Roundtrip: `m600-compact-lib` (vom Server erzeugt: Kanal 71/72 mit Name, Farbe, Fader, Patch, Polarität, Gain, Delay, EQ, Send, To Stereo, DCA und Gate, Bus 48, Premium Rack, FX, Custom Fader Bay C, OMNI- und AES-Ausgang, Recall Safe, Szene, Anwender-Preset) im Editor als DM7 Compact geladen und gespeichert (`m601-compact-rt`). Sichtprüfung von CH72 passte. Der Vergleich aller Schema-Felder zeigt nur drei Abweichungen in `ConsoleSetup` (ausgewählter Kanal und Fader-Bank im Editor).
 
-Grenzen: Die Port-Grenzen (16 OMNI-Eingänge, kein AES-Eingang, AES-Ausgang 1–2, keine Bay L) stammen aus dem Handbuch DM7 / DM7 Compact. Am Pult ist nichts geprüft. Alle Änderungen an Compact-Dateien bleiben `experimental`.
+Grenzen: Die Port-Grenzen (16 OMNI-Eingänge, kein AES-Eingang, AES-Ausgang 1–2, keine Bay L) stammen aus dem Handbuch DM7 / DM7 Compact. Am Pult ist nichts geprüft. Stand nach der Abdeckungsreihe: siehe „Abdeckungsreihe für die drei Modelle“.
 
 ## DM5 und DM5 Compact am 28. Dezember 2026
 
@@ -793,4 +793,16 @@ Grenzen im DM Editor 2.0.2 abgelesen, Mixer-Typ DM5 und DM5 Compact: 60 bzw. 48 
 
 Roundtrips: `m610-dm5c-lib` und `m611-dm5-lib` (vom Server aus einer als DM5 Compact bzw. DM5 gespeicherten Testshow erzeugt: letzter und vorletzter Kanal mit Name, Farbe, Fader, Patch, Polarität, Gain, Delay, EQ, Send, To Stereo, DCA und Gate, Bus 24, FX, Custom Fader, OMNI- und Dante-Ausgang, Recall Safe, Szene mit Fade, Anwender-Preset) im Editor geladen, der letzte Kanal per Sichtprüfung kontrolliert und mit File > Save zurückgespeichert. Der Vergleich aller Schema-Felder zeigt nur Abweichungen in `ConsoleSetup` in `Setup` (ausgewählter Kanal, Fader-Bank, Meter-Anzeige im Editor). Current, Szenen, Preset und Listen sind gleich.
 
-Am Pult ist nichts geprüft. Alle Änderungen an DM5-Dateien bleiben `experimental`.
+Am Pult ist nichts geprüft. Stand nach der Abdeckungsreihe: siehe unten.
+
+## Abdeckungsreihe für die drei Modelle am 28. Dezember 2026
+
+Ziel: DM7 Compact, DM5 und DM5 Compact nach derselben Regel wie den DM7 als `confirmed` führen. Jedes Schreibwerkzeug lief je Modell mindestens einmal, mit den Grenzwerten des Modells (letzter Kanal, letzter Mix, Matrix 12, letzter DCA, höchste Ports). Alle FX-Module außer REV-X wurden eingesetzt und ihre Parameter gesetzt. Beim DM7 Compact zusätzlich alle Premium-Module außer REV-X und OpenDeck samt Parametern, Bypass und Key In.
+
+17 Dateien: `m700`–`m704`, `m710`, `m711` (DM7 Compact), `m800`–`m804` (DM5), `m850`–`m854` (DM5 Compact). Jede im DM Editor 2.0.2 im passenden Mixer-Typ mit „Load with System Setting“ geladen und mit File > Save zurückgespeichert, kein Absturz. Im Vergleich aller Schema-Felder fehlt kein Eintrag. Abweichungen gibt es nur in der vierten Zeile der Tap-Tempo-Tastenbeschriftung: Der Editor führt den abgeleiteten Text („120 BPM“) auf das gesetzte Tempo nach.
+
+Im Editor als DM7 Compact nachgesehen: Eingangspatch mit OMNI 1–16 ohne AES, Ausgangsports OMNI 1–16 und AES 1–2, Fenstertitel „BAY C“.
+
+Gefunden und behoben: `apply_bus_setup` brach bei DM7 Compact und DM5 ab, weil es auch die Sends der Kanäle schreiben wollte, die das Modell nicht hat.
+
+Grenzen: Die Aussage gilt für DM Editor 2.0.2. Nichts ist am Pult geprüft. Was beim DM7 `experimental` ist, bleibt es auch hier. Das Premium Rack eines DM5 wird weiterhin nicht geschrieben.

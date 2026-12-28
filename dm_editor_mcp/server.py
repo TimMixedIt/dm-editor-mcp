@@ -643,7 +643,7 @@ class Session:
 
 session = Session()
 server = MCPServer("dm-editor-mcp", instructions=(
-    "Offline Yamaha DM7, DM7 Compact, DM5 and DM5 Compact showfile editing (anything but DM7 is experimental). Open a .dmxf, preview_changes, apply_changes, then save_show_as to a NEW file. "
+    "Offline Yamaha DM7, DM7 Compact, DM5 and DM5 Compact showfile editing (a status is confirmed or experimental per function, the same for all four models). Open a .dmxf, preview_changes, apply_changes, then save_show_as to a NEW file. "
     "The source file is never modified. Channel numbers are one-based. "
     "Before building a showfile from an input list, read get_build_guide (workflow, DM7 limits, template, tool mapping)."))
 
@@ -659,8 +659,8 @@ def _downgrade(value: Any) -> Any:
 
 
 def _for_version(value: Any) -> Any:
-    """The Editor evidence covers a DM7 in TESTED_VERSIONS only, so nothing else is "confirmed"."""
-    if session.history and (session.show.header.version_bytes not in TESTED_VERSIONS or session.show.model != "DM7"):
+    """The Editor evidence covers TESTED_VERSIONS only, so no other version is "confirmed"."""
+    if session.history and session.show.header.version_bytes not in TESTED_VERSIONS:
         return _downgrade(value)
     return value
 
