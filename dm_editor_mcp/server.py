@@ -14,7 +14,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, StrictFloat
 
 from . import compat
-from .channel import DM7_V200
+from .channel import TESTED_VERSIONS
 from . import bus as bus_params, bus_setup, channel_eq, channel_input, custom_faders, insert as insert_params, channel_sends, dante, dynamics, fields, fx_params, fx_return, groups, presets, rack, rack_params, rack_presets, recall_filter, scenes, sub_in, switches, to_stereo, user_keys, FADER_OFF, FormatError, InputDifference, InputEdit, InputParameter as P, InputSource, PortKind, ShowFile
 from .channel import StereoPair
 
@@ -659,8 +659,8 @@ def _downgrade(value: Any) -> Any:
 
 
 def _for_version(value: Any) -> Any:
-    """The Editor evidence only covers DMXF V2.00, so nothing is "confirmed" for another version."""
-    if session.history and session.show.header.version_bytes != DM7_V200:
+    """The Editor evidence covers TESTED_VERSIONS only, so nothing is "confirmed" for another version."""
+    if session.history and session.show.header.version_bytes not in TESTED_VERSIONS:
         return _downgrade(value)
     return value
 

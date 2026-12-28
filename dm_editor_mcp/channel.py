@@ -66,6 +66,8 @@ class StereoPair:
 InputValue = str | int | bool | InputSource | StereoPair
 FADER_OFF = -32768
 DM7_V200 = b"V\x02\0\0"
+# File versions checked in DM Editor (docs/TESTING.md) -> Editor version that writes them
+TESTED_VERSIONS = {DM7_V200: "2.0.0", b"V\x02\x02\0": "2.0.2"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,18 +153,18 @@ _SPECS = {
 
 
 def input_capabilities(model: str, version: str | None, revision: bytes) -> tuple[Capability, ...]:
-    supported = model == "DM7" and revision == DM7_V200
-    # A later minor version (V2.01 ...) stays usable, but only as experimental; see compat.py.
+    supported = model == "DM7" and revision in TESTED_VERSIONS
+    # Any other later minor version (V2.01 ...) stays usable, but only as experimental; see compat.py.
     usable = supported or (model == "DM7" and revision[:2] == DM7_V200[:2] and revision[2] > 0 and revision[3] == 0)
     capabilities = []
     for parameter, spec in _SPECS.items():
         capabilities.append(Capability(
             parameter, "confirmed" if supported else "experimental", usable or parameter is InputParameter.NAME,
-            usable, model, version, "2.0.0" if supported else None, spec.units, spec.bounds, spec.choices,
+            usable, model, version, TESTED_VERSIONS[revision] if supported else None, spec.units, spec.bounds, spec.choices,
         ))
     capabilities.append(Capability(
         InputParameter.STEREO_PAIR, "confirmed" if supported else "experimental",
-        usable, False, model, version, "2.0.0" if supported else None,
+        usable, False, model, version, TESTED_VERSIONS[revision] if supported else None,
     ))
     return tuple(capabilities)
 

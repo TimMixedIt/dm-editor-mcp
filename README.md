@@ -90,7 +90,8 @@ Speichere im DM Editor eine leere oder vorhandene Show als `.dmxf` und nenne dem
 | | Stand |
 | --- | --- |
 | DM7, `.dmxf` V2.00, DM Editor 2.0.0 | getestet |
-| Neuere Unterversionen (V2.01 …) | nutzbar, aber jede Änderung gilt als `experimental` |
+| DM7, `.dmxf` V2.02, DM Editor 2.0.2 | in Stichproben getestet, gilt wie V2.00 |
+| Andere neuere Unterversionen (V2.01 …) | nutzbar, aber jede Änderung gilt als `experimental` |
 | DM7 Compact, ältere oder andere Hauptversionen, `.dm7f` | nicht unterstützt |
 
 Beim Öffnen vergleicht der Server den Aufbau der Datei mit dem getesteten Stand und meldet abweichende Abschnitte (`compatibility`). Der Vergleich erkennt geänderte Strukturen, aber keine geänderte Bedeutung eines Werts.

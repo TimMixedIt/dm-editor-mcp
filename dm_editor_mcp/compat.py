@@ -1,5 +1,7 @@
 """Version check for showfiles that are newer than the reference DMXF V2.00 / DM Editor 2.0.0.
 
+V2.02 (DM Editor 2.0.2) is tested too and counts like V2.00.
+
 Every MMSXLIT section carries its own schema. Comparing the schema checksums of an opened file with those of the
 reference series shows whether a newer Editor changed any layout. It cannot show a changed meaning of a value, so
 a newer file is never reported as "confirmed".
@@ -15,7 +17,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .channel import DM7_V200
+from .channel import DM7_V200, TESTED_VERSIONS
 from .mbdf import Budget
 from .showfile import ShowFile, _walk
 
@@ -43,12 +45,12 @@ def check(show: ShowFile) -> dict[str, Any]:
     changed = sorted(name for name, sums in found.items() if name in reference and sums - set(reference[name]))
     unknown = sorted(set(found) - set(reference))
     result: dict[str, Any] = {"format_version": show.header.version,
-                              "reference_version": show.header.version_bytes == DM7_V200,
+                              "tested_version": show.header.version_bytes in TESTED_VERSIONS,
                               "changed_layouts": changed, "unknown_sections": unknown}
-    if not result["reference_version"]:
+    if not result["tested_version"]:
         layout = ("Section layouts differ from V2.00 in: " + ", ".join(changed + unknown) + "."
                   if changed or unknown else "All section layouts match V2.00.")
-        result["warning"] = (f"This file is {show.header.version}, not the tested V2.00. {layout} "
+        result["warning"] = (f"This file is {show.header.version}, not a tested version (V2.00, V2.02). {layout} "
                              "Changes are reported as experimental. Check the saved copy in DM Editor before using it.")
     return result
 

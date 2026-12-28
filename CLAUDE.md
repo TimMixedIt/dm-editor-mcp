@@ -16,7 +16,7 @@ Die venv liegt unter `~/.venvs`. Mit dem System-Python werden die MCP-Tests übe
 
 - Die Quelldatei wird nie verändert. Gespeichert wird nur als neue `.dmxf` samt `<datei>.audit.json`, `save_as` überschreibt keinen vorhandenen Pfad.
 - Nur offline. Keine Verbindung zu echten Pulten, weder in der Entwicklung noch in Tests.
-- Neuere Unterversionen als V2.00 bleiben nutzbar, aber `experimental` (`dm_editor_mcp/compat.py`). Referenz-Layouts neu erzeugen: `python -m dm_editor_mcp.compat --write-reference <V2.00-Dateien>`.
+- V2.02 (DM Editor 2.0.2) gilt als getestet. Andere neuere Unterversionen als V2.00 bleiben nutzbar, aber `experimental` (`dm_editor_mcp/compat.py`). Referenz-Layouts neu erzeugen: `python -m dm_editor_mcp.compat --write-reference <V2.00-Dateien>`.
 - `confirmed` erst nach Editor-Roundtrip (im Editor laden → zurückspeichern → `compare_shows`). Sonst `experimental`. Bestätigte Feldbereiche stehen in `CONFIRMED_AREAS` (`dm_editor_mcp/fields.py`). Abnahmeablauf für neue Schreibfunktionen: ROADMAP, Abschnitt „Abnahme für jede neue Schreibfunktion“.
 - Keine geratenen Feldcodes, Wertebereiche oder Grenzen. Unbelegtes als offen kennzeichnen.
 - Nach jeder Statusänderung `docs/INVENTORY.md` neu erzeugen, nicht von Hand editieren.

@@ -27,6 +27,11 @@ class VersionTests(unittest.TestCase):
         older = {c.parameter: c for c in input_capabilities("DM7", "V1.05", b"V\x01\x05\0")}
         self.assertFalse(older[InputParameter.FADER].write)
 
+    def test_tested_later_version_stays_confirmed(self):
+        caps = {c.parameter: c for c in input_capabilities("DM7", "V2.02", b"V\x02\x02\0")}
+        self.assertEqual({c.status for c in caps.values()}, {"confirmed"})
+        self.assertEqual(caps[InputParameter.FADER].editor_version, "2.0.2")
+
     @unittest.skipUnless(server, "mcp package missing")
     def test_downgrade_reaches_nested_statuses(self):
         result = server._downgrade({"status": "confirmed", "changes": [{"status": "confirmed", "after": "confirmed"}]})
