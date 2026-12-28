@@ -1,8 +1,8 @@
 # DM Editor MCP
 
-**Inoffizieller MCP-Server für Showfiles der Yamaha DM7 (offline).**
+**Inoffizieller MCP-Server für Showfiles der Yamaha DM7, DM7 Compact, DM5 und DM5 Compact (offline).**
 
-Showfiles für die **Yamaha DM7** offline mit einem KI-Assistenten vorbereiten. Du gibst zum Beispiel deine Input-Liste in Claude, Codex oder einen anderen MCP-fähigen Client, und der Assistent legt Namen, Farben, Patch, Busse, EQ, Dynamics, Effekte, DCAs und Szenen in einer `.dmxf`-Datei an. Die Datei öffnest du danach im DM Editor.
+Showfiles für die **Yamaha DM7, DM7 Compact, DM5 und DM5 Compact** offline mit einem KI-Assistenten vorbereiten. Du gibst zum Beispiel deine Input-Liste in Claude, Codex oder einen anderen MCP-fähigen Client, und der Assistent legt Namen, Farben, Patch, Busse, EQ, Dynamics, Effekte, DCAs und Szenen in einer `.dmxf`-Datei an. Die Datei öffnest du danach im DM Editor.
 
 > **Inoffizielles Projekt.** Es stammt nicht von Yamaha und wird von Yamaha weder unterstützt noch geprüft. Yamaha, DM7 und DM Editor sind Marken ihrer Inhaber. Nutzung auf eigene Gefahr. Prüfe jede erzeugte Datei im DM Editor, bevor du sie am Pult lädst.
 
@@ -89,10 +89,10 @@ Speichere im DM Editor eine leere oder vorhandene Show als `.dmxf` und nenne dem
 
 | | Stand |
 | --- | --- |
-| DM7, `.dmxf` V2.00, DM Editor 2.0.0 | getestet |
-| DM7, `.dmxf` V2.02, DM Editor 2.0.2 | in Stichproben getestet, gilt wie V2.00 |
+| DM7, `.dmxf` V2.00, DM Editor 2.0.0 | bestätigt |
+| DM7, `.dmxf` V2.02, DM Editor 2.0.2 | bestätigt, unter 2.0.2 in Stichproben geprüft |
 | Andere neuere Unterversionen (V2.01 …) | nutzbar, aber jede Änderung gilt als `experimental` |
-| DM7 Compact, DM5, DM5 Compact, DM Editor 2.0.2 | getestet, Status je Funktion wie beim DM7 |
+| DM7 Compact, DM5, DM5 Compact, `.dmxf` V2.02, DM Editor 2.0.2 | bestätigt, Status je Funktion wie beim DM7 |
 | Ältere oder andere Hauptversionen, `.dm7f` | nicht unterstützt |
 
 Bei den kleineren Modellen lehnt der Server Änderungen ab, die es dort nicht gibt:
