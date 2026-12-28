@@ -92,10 +92,21 @@ Speichere im DM Editor eine leere oder vorhandene Show als `.dmxf` und nenne dem
 | DM7, `.dmxf` V2.00, DM Editor 2.0.0 | getestet |
 | DM7, `.dmxf` V2.02, DM Editor 2.0.2 | in Stichproben getestet, gilt wie V2.00 |
 | Andere neuere Unterversionen (V2.01 …) | nutzbar, aber jede Änderung gilt als `experimental` |
-| DM7 Compact | nutzbar, gilt als `experimental` |
-| DM5, DM5 Compact, ältere oder andere Hauptversionen, `.dm7f` | nicht unterstützt |
+| DM7 Compact, DM5, DM5 Compact | nutzbar, gilt als `experimental` |
+| Ältere oder andere Hauptversionen, `.dm7f` | nicht unterstützt |
 
-Bei der DM7 Compact lehnt der Server Änderungen ab, die dort nicht existieren: Input-Kanäle über 72, OMNI-Eingänge über 16, AES-Eingänge, AES-Ausgänge 3 und 4 sowie Bay L.
+Bei den kleineren Modellen lehnt der Server Änderungen ab, die es dort nicht gibt:
+
+| | DM7 Compact | DM5 | DM5 Compact |
+| --- | --- | --- | --- |
+| Input-Kanäle | 72 | 60 | 48 |
+| Mix-Busse / DCAs | 48 / 24 | 24 / 12 | 24 / 12 |
+| OMNI-Eingänge | 16 | 32 | 16 |
+| AES/EBU | nur Ausgang 1–2 | keins | keins |
+| Fader-Bays | ohne Bay L | Bay L und C | nur Bay C |
+| Premium Rack | wie DM7 | wird nicht geschrieben | wird nicht geschrieben |
+
+Das Premium Rack eines DM5 braucht eine PY-DSP-Karte, die sich aus der Showfile nicht belegen lässt.
 
 Beim Öffnen vergleicht der Server den Aufbau der Datei mit dem getesteten Stand und meldet abweichende Abschnitte (`compatibility`). Der Vergleich erkennt geänderte Strukturen, aber keine geänderte Bedeutung eines Werts.
 

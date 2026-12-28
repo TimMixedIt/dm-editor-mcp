@@ -207,11 +207,11 @@ def _check_model(show: ShowFile) -> None:
         raise ValueError("Recall Safe and Focus are only verified for DM7")
 
 
-def _check_inputs(show: ShowFile, items: list[dict[str, Any]]) -> None:
+def _check_numbers(show: ShowFile, items: list[dict[str, Any]]) -> None:
     for item in items:
         number = item.get("number")
-        if item.get("target") == "input" and type(number) is int and number > models.INPUTS[show.model]:
-            raise ValueError(f"input needs a number from 1 to {models.INPUTS[show.model]}")
+        if type(number) is int:
+            models.check_number(show.model, item.get("target"), number)
 
 
 def safe_settings(show: ShowFile) -> dict[str, Any]:
@@ -237,7 +237,7 @@ def set_safe(show: ShowFile, items: list[dict[str, Any]]) -> tuple[ShowFile, dic
     _check_model(show)
     if not items:
         raise ValueError("Give at least one object")
-    _check_inputs(show, items)
+    _check_numbers(show, items)
     plan = []
     for item in items:
         target, on, parameters = item.get("target"), item.get("on"), item.get("parameters")
@@ -355,7 +355,7 @@ def set_focus(show: ShowFile, number: str, items: list[dict[str, Any]] | None = 
     scenes._writable(number, scene)
     if focus_on is None and not items:
         raise ValueError("Give focus_on, objects or both")
-    _check_inputs(show, items or [])
+    _check_numbers(show, items or [])
     plan = []
     for item in items or []:
         target, on, parameters = item.get("target"), item.get("on"), item.get("parameters")

@@ -239,7 +239,7 @@ def store(show: ShowFile, channel: int, title: str, number: int | None = None, c
             data[index:index + 4] = (channels[side] - 1).to_bytes(4, "big")
 
     base = (("Info", 0),)
-    for field, value in (("ProductName", "DM7"), ("ProductSubName", show.model), ("IncludedChNum", len(channels)),
+    for field, value in (("ProductName", models.LIMITS[show.model].family), ("ProductSubName", show.model), ("IncludedChNum", len(channels)),
                          ("Title", title), ("Category1", category),
                          ("PresetType", "STEREO" if len(channels) == 2 else "MONO"),
                          ("PresetOption", "[+48V]" if phantom else ""), ("GroupName", GROUP)):

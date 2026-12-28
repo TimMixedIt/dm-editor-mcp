@@ -223,6 +223,12 @@ _ROWS: tuple[tuple, ...] = (
     ("Formate", "DM7 Compact", "open_show, save_show_as", True, True, E, "Current/Setup/Scn/Lib",
      "Kanal 72, Bus, Sends, DCA, Gate, Rack, FX, Custom Fader, Patch, Recall Safe, Szene, Preset (DM Editor 2.0.2)", "m600-compact-lib, m601-compact-rt", "test_compact.py",
      "nur ein Roundtrip; nicht jedes Werkzeug geprüft; Port-Grenzen laut Handbuch, nicht im Editor abgelesen"),
+    ("Formate", "DM5", "open_show, save_show_as", True, True, E, "Current/Setup/Scn/Lib",
+     "letzter Kanal, Bus 24, Sends, DCA 12, Gate, FX, Custom Fader, Patch, Recall Safe, Szene, Fade, Preset (DM Editor 2.0.2)", "m611-dm5-lib", "test_dm5.py",
+     "nur ein Roundtrip; nicht jedes Werkzeug geprüft; Premium Rack (PY-DSP-Karte) wird nicht geschrieben; nichts am Pult geprüft"),
+    ("Formate", "DM5 Compact", "open_show, save_show_as", True, True, E, "Current/Setup/Scn/Lib",
+     "letzter Kanal, Bus 24, Sends, DCA 12, Gate, FX, Custom Fader, Patch, Recall Safe, Szene, Fade, Preset (DM Editor 2.0.2)", "m610-dm5c-lib", "test_dm5.py",
+     "nur ein Roundtrip; nicht jedes Werkzeug geprüft; Premium Rack (PY-DSP-Karte) wird nicht geschrieben; nichts am Pult geprüft"),
     ("Formate", ".dm7f und andere Versionen", "", False, False, U, "-", "", "", "", ""),
 )
 

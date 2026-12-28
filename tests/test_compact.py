@@ -1,6 +1,7 @@
 import unittest
 
 from dm_editor_mcp import models
+from dm_editor_mcp.custom_faders import encode
 from dm_editor_mcp.fields import FieldEdit, encode_source
 
 
@@ -13,7 +14,7 @@ class CompactLimitTests(unittest.TestCase):
         self.check("Mix[47]/ToStereo", "Pan", 0)
         self.check("Omni/OutputPort[15]/Patch", "Source", encode_source({"kind": "omni_in", "port": 16}))
         self.check("AES/OutputPort[1]/Patch", "Source", 0)
-        self.check("CustomFaderBank/Course[0]/CustomFader[0]/Bank[0]", "ChID", 0x0C000000 + 71)
+        self.check("CustomFaderBank/Course[0]/CustomFader[0]/Bank[0]", "ChID", encode({"kind": "channel", "number": 72}))
 
     def test_refuses_hidden_channels_and_ports(self) -> None:
         cases = (
@@ -23,7 +24,7 @@ class CompactLimitTests(unittest.TestCase):
             ("Omni/OutputPort[0]/Patch", "Source", encode_source({"kind": "ch_direct_out", "port": 73})),
             ("AES/OutputPort[2]/Patch", "Source", 0),
             ("CustomFaderBank/Course[1]/CustomFader[0]/Bank[0]", "ChID", 0),
-            ("CustomFaderBank/Course[0]/CustomFader[0]/Bank[0]", "ChID", 0x0C000000 + 72),
+            ("CustomFaderBank/Course[0]/CustomFader[0]/Bank[0]", "ChID", encode({"kind": "channel", "number": 73})),
         )
         for path, field, value in cases:
             with self.subTest(path=path, value=value), self.assertRaisesRegex(ValueError, "DM7 Compact"):

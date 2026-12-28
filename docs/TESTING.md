@@ -781,8 +781,16 @@ Gegenprobe mit einer V2.02-Datei: Der MCP-Server öffnete die sechs gespeicherte
 
 ## DM7 Compact am 28. Dezember 2026
 
-DM Editor 2.0.2 auf dem Mac, Mixer-Typ im Startfenster gewählt. Eine DM7-Testshow, als DM7 Compact geladen und gespeichert, unterscheidet sich in den verglichenen Schema-Feldern nur in `ProductSubName` (`DM7C`) der gespeicherten Szenen; die Sektionen behalten die DM7-Größen. DM5 und DM5 Compact (`ProductName` `DM5`) nutzen dieselben Layouts und werden weiter abgelehnt.
+DM Editor 2.0.2 auf dem Mac, Mixer-Typ im Startfenster gewählt. Eine DM7-Testshow, als DM7 Compact geladen und gespeichert, unterscheidet sich in den verglichenen Schema-Feldern nur in `ProductSubName` (`DM7C`) der gespeicherten Szenen; die Sektionen behalten die DM7-Größen. DM5 und DM5 Compact (`ProductName` `DM5`) nutzen dieselben Layouts (siehe eigenen Abschnitt).
 
 Roundtrip: `m600-compact-lib` (vom Server erzeugt: Kanal 71/72 mit Name, Farbe, Fader, Patch, Polarität, Gain, Delay, EQ, Send, To Stereo, DCA und Gate, Bus 48, Premium Rack, FX, Custom Fader Bay C, OMNI- und AES-Ausgang, Recall Safe, Szene, Anwender-Preset) im Editor als DM7 Compact geladen und gespeichert (`m601-compact-rt`). Sichtprüfung von CH72 passte. Der Vergleich aller Schema-Felder zeigt nur drei Abweichungen in `ConsoleSetup` (ausgewählter Kanal und Fader-Bank im Editor).
 
 Grenzen: Die Port-Grenzen (16 OMNI-Eingänge, kein AES-Eingang, AES-Ausgang 1–2, keine Bay L) stammen aus dem Handbuch DM7 / DM7 Compact. Am Pult ist nichts geprüft. Alle Änderungen an Compact-Dateien bleiben `experimental`.
+
+## DM5 und DM5 Compact am 28. Dezember 2026
+
+Grenzen im DM Editor 2.0.2 abgelesen, Mixer-Typ DM5 und DM5 Compact: 60 bzw. 48 Input-Kanäle, 24 Mix, 12 Matrix, 12 DCA, OMNI-Eingänge 32 bzw. 16, OMNI-Ausgänge 16, Dante 64, kein AES, Custom Fader mit Bay L und C (DM5) bzw. nur Bay C (DM5 Compact), 24 EQ-Racks. Das Premium Rack meldet „PY-DSP card required“.
+
+Roundtrips: `m610-dm5c-lib` und `m611-dm5-lib` (vom Server aus einer als DM5 Compact bzw. DM5 gespeicherten Testshow erzeugt: letzter und vorletzter Kanal mit Name, Farbe, Fader, Patch, Polarität, Gain, Delay, EQ, Send, To Stereo, DCA und Gate, Bus 24, FX, Custom Fader, OMNI- und Dante-Ausgang, Recall Safe, Szene mit Fade, Anwender-Preset) im Editor geladen, der letzte Kanal per Sichtprüfung kontrolliert und mit File > Save zurückgespeichert. Der Vergleich aller Schema-Felder zeigt nur Abweichungen in `ConsoleSetup` in `Setup` (ausgewählter Kanal, Fader-Bank, Meter-Anzeige im Editor). Current, Szenen, Preset und Listen sind gleich.
+
+Am Pult ist nichts geprüft. Alle Änderungen an DM5-Dateien bleiben `experimental`.

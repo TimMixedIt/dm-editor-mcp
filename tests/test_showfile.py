@@ -56,7 +56,7 @@ def make_show(*, model="DM7", version=b"V\x02\0\0", old_name="In 1", count=120,
               broken_zlib=False, broken_schema=False, alias=False, tail_byte=False, opaque_value=b"\x01\x04\x00\x80"):
     """Small independent synthetic project with a scene and unmodeled settings."""
     info = collection("Info", 64, parameters=parameter("ProductName", 32) + parameter("ProductSubName", 32))
-    project = mms("ProjectInfo", collection("Root", 64, children=info), fixed("DM7", 32) + fixed(model, 32))
+    project = mms("ProjectInfo", collection("Root", 64, children=info), fixed("DM5" if model.startswith("DM5") else "DM7", 32) + fixed(model, 32))
     label = collection("Label", 72, offset=4, parameters=parameter("Name", 64) + parameter("Color", 8))
     fader = collection("Fader", 2, offset=4 if alias else 76, parameters=parameter("Level", 2, kind=1))
     channels = collection("InputChannel", 78, count=count, children=label + fader)
@@ -169,6 +169,15 @@ class ShowFileTests(unittest.TestCase):
         source = ShowFile.from_bytes(make_show(version=b"V\x01\x05\0"))
         with self.assertRaises(FormatError):
             source.rename_input_channel(1, "MCPCH01")
+
+    def test_writes_a_dm5_as_experimental_within_its_channels(self):
+        for model, count in (("DM5", 60), ("DM5C", 48)):
+            with self.subTest(model=model):
+                source = ShowFile.from_bytes(make_show(model=model))
+                self.assertEqual(len(source.input_channel_names), count)
+                self.assertEqual({c.status for c in source.capabilities()}, {"experimental"})
+                with self.assertRaises(ValueError):
+                    source.rename_input_channel(count + 1, "x")
 
     def test_writes_a_dm7_compact_as_experimental_within_its_72_channels(self):
         source = ShowFile.from_bytes(make_show(model="DM7C"))  # the file keeps all 120 channels

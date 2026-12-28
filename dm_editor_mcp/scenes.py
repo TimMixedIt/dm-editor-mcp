@@ -265,7 +265,7 @@ def _fill_info(data: bytearray, source: Container, sections: dict[str, Section],
     """Write the SceneInfo of a new scene into `data`, a copy of the Current entry `source`."""
     section, mixing = sections["SceneInfo"], sections["Mixing"]
     info = (("Info", 0),)
-    for field, value in (("ProductName", "DM7"), ("ProductSubName", model), ("Protect", 0), ("Title", title), ("Comment", comment)):
+    for field, value in (("ProductName", models.LIMITS[model].family), ("ProductSubName", model), ("Protect", 0), ("Title", title), ("Comment", comment)):
         _set(data, section, info, field, value)
     for field, value in zip(STAMP, now.astimezone(timezone.utc).timetuple()):
         _set(data, section, info + (("TimeStamp", 0),), field, value)
@@ -592,7 +592,7 @@ def fade_settings(show: ShowFile, number: str) -> dict[str, Any]:
     base = (("Fading", 0),)
     channels = {}
     for target, (collection, count, stride) in FADE_TARGETS.items():
-        count = models.INPUTS[show.model] if target == "input" else count
+        count = models.cap(show.model, target, count)
         channels[target] = [n + 1 for n in range(count)
                             if any(_read(inner, section, base + ((collection, n * stride + i),), "On") for i in range(stride))]
     return {"scene": number, "title": scene["title"], "fade_on": bool(_read(inner, section, base, "On")),
@@ -621,10 +621,9 @@ def set_fade(show: ShowFile, number: str, fade_on: bool | None = None, seconds: 
         collection, count, stride = FADE_TARGETS[target]
         if any(type(n) is not int or not 1 <= n <= count for n in numbers):
             raise ValueError(f"{target} needs numbers from 1 to {count}")
-        if target == "input":
-            count = models.INPUTS[show.model]
-            if any(n > count for n in numbers):
-                raise ValueError(f"input needs numbers from 1 to {count}")
+        for n in numbers:
+            models.check_number(show.model, target, n)
+        count = models.cap(show.model, target, count)
         for n in range(count):
             values += [(base + ((collection, n * stride + i),), "On", int(n + 1 in numbers)) for i in range(stride)]
     result, changed = _change_info(show, state, scene, values)

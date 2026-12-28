@@ -643,7 +643,7 @@ class Session:
 
 session = Session()
 server = MCPServer("dm-editor-mcp", instructions=(
-    "Offline Yamaha DM7 showfile editing. Open a .dmxf, preview_changes, apply_changes, then save_show_as to a NEW file. "
+    "Offline Yamaha DM7, DM7 Compact, DM5 and DM5 Compact showfile editing (anything but DM7 is experimental). Open a .dmxf, preview_changes, apply_changes, then save_show_as to a NEW file. "
     "The source file is never modified. Channel numbers are one-based. "
     "Before building a showfile from an input list, read get_build_guide (workflow, DM7 limits, template, tool mapping)."))
 
@@ -680,7 +680,7 @@ def tool(**options):
 
 @tool(annotations=READ_ONLY)
 def open_show(path: str) -> dict[str, Any]:
-    """Open a DM7 .dmxf (read-only) and make it the working show. Replaces any previously opened show."""
+    """Open a DM7 or DM5 (full or Compact) .dmxf (read-only) and make it the working show. Replaces any previously opened show."""
     return session.open(path)
 
 

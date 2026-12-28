@@ -155,7 +155,7 @@ def store(show: ShowFile, library: str, slot: int, title: str, number: int | Non
         data[part.data_start:part.data_start + size] = inner.data[start:start + size]
 
     base = (("Info", 0),)
-    for field, value in (("ProductName", "DM7"), ("ProductSubName", show.model), ("IncludedChNum", 1),
+    for field, value in (("ProductName", models.LIMITS[show.model].family), ("ProductSubName", show.model), ("IncludedChNum", 1),
                          ("Title", title), ("Category1", "FX"), ("PresetType", module), ("GroupName", lib.group)):
         _set(data, info, base, field, value)
     for field, value in (("ChType", lib.channel_type), ("Ch", slot - 1), ("BlockNum", lib.blocks)):

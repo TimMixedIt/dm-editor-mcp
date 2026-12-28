@@ -99,9 +99,9 @@ class ShowFile:
             raise FormatError("ProjectInfo or the current mixing backup is missing")
         model = _text(outer.data[project.text_slice((("Info", 0),), "ProductSubName", 32)])
         family = _text(outer.data[project.text_slice((("Info", 0),), "ProductName", 32)])
-        if family != "DM7" or model not in models.MODELS:
+        if model not in models.MODELS or family != models.LIMITS[model].family:
             raise FormatError(f"Unsupported product model: {family}/{model}")
-        names = current[CURRENT].names()[:models.INPUTS[model]]  # a Compact file also stores the hidden channels
+        names = current[CURRENT].names()[:models.LIMITS[model].inputs]  # smaller models also store the hidden channels
         snapshots = tuple(current[name] for name in (CURRENT, CURRENT_OLD) if name in current)
         if CURRENT_OLD in current and len(current[CURRENT_OLD].names()) != len(current[CURRENT].names()):
             raise FormatError("The current and previous backups have different input counts")

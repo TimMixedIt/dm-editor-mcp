@@ -54,7 +54,7 @@ def check(show: ShowFile) -> dict[str, Any]:
         result["warning"] = (f"This file is {show.header.version}, not a tested version (V2.00, V2.02). {layout} "
                              "Changes are reported as experimental. Check the saved copy in DM Editor before using it.")
     elif show.model != "DM7":
-        result["warning"] = (f"{models.NAMES[show.model]} support is experimental: it has {models.INPUTS[show.model]} input "
+        result["warning"] = (f"{models.LIMITS[show.model].name} support is experimental: it has {models.LIMITS[show.model].inputs} input "
                              "channels and fewer ports than a DM7. Check the saved copy in DM Editor before using it.")
     return result
 
