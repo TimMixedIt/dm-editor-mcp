@@ -6,6 +6,8 @@ Showfiles für die **Yamaha DM7, DM7 Compact, DM5 und DM5 Compact** offline mit 
 
 > **Inoffizielles Projekt.** Es stammt nicht von Yamaha und wird von Yamaha weder unterstützt noch geprüft. Yamaha, DM7 und DM Editor sind Marken ihrer Inhaber. Nutzung auf eigene Gefahr. Prüfe jede erzeugte Datei im DM Editor, bevor du sie am Pult lädst.
 
+**Du arbeitest mit einem DM3?** Dafür gibt es ein eigenes Projekt: [DM3 Editor MCP](https://github.com/TimMixedIt/dm3-editor-mcp).
+
 ## Für wen
 
 - FOH- und Monitor-Engineers, die Shows am Rechner vorbereiten
