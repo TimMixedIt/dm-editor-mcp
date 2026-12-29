@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 C, E, U = "confirmed", "experimental", "unbekannt"
-MODEL, VERSION = "DM7", "DMXF V2.00 / DM Editor 2.0.0"
+MODEL, VERSION = "DM7", "DMXF V2.00 und V2.02 / DM Editor 2.0.0 und 2.0.2"
 
 # (gruppe, vorgang, tools, lesen, schreiben, status, bereich, getestete_werte, fixture, test, offen)
 _ROWS: tuple[tuple, ...] = (

@@ -806,3 +806,12 @@ Im Editor als DM7 Compact nachgesehen: Eingangspatch mit OMNI 1–16 ohne AES, A
 Gefunden und behoben: `apply_bus_setup` brach bei DM7 Compact und DM5 ab, weil es auch die Sends der Kanäle schreiben wollte, die das Modell nicht hat.
 
 Grenzen: Die Aussage gilt für DM Editor 2.0.2. Nichts ist am Pult geprüft. Was beim DM7 `experimental` ist, bleibt es auch hier. Das Premium Rack eines DM5 wird weiterhin nicht geschrieben.
+
+## DM7 vollständig mit DM Editor 2.0.2 am 29. Dezember 2026
+
+Dieselbe Abdeckungsreihe wie für die drei anderen Modelle, jetzt für den DM7: 7 Dateien `m900` (alle Schreibwerkzeuge mit Grenzwerten), `m901`–`m904` (alle FX-Module außer REV-X mit Parametern), `m910`, `m911` (alle Premium-Module außer REV-X und OpenDeck mit Parametern, Bypass und Key In). Jede im DM Editor 2.0.2 mit „Load with System Setting“ geladen und mit File > Save zurückgespeichert, kein Absturz. Im Vergleich aller Schema-Felder fehlt kein Eintrag, Abweichungen gibt es nur in der nachgeführten Tap-Tempo-Tastenbeschriftung. Damit entfällt die Einschränkung „Stichprobe“ aus dem Abschnitt zu 2.0.2. Plugin-Panels wurden dabei nicht geöffnet.
+
+## Echtes Pult
+
+Laut Maintainer wurde eine mit dem Server gebaute Show auf ein DM7 geladen und ohne Probleme benutzt. Das ist eine Show aus der Praxis, keine Prüfung einzelner Funktionen; an den Status `confirmed`/`experimental` ändert sie nichts.
+

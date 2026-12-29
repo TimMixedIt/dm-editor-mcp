@@ -29,3 +29,4 @@ Die venv liegt unter `~/.venvs`. Mit dem System-Python werden die MCP-Tests übe
 - Pro Roadmap-Paket ein eigener Branch. Merge und Push nur nach Zustimmung des Maintainers.
 - Test-Showfiles liegen in `fixtures/local/` (gitignored). Neue Fixtures nur im DM Editor erzeugen und im Testprotokoll `docs/TESTING.md` belegen.
 - Commit-Messages auf Englisch, Doku auf Deutsch.
+- Nutzer installieren aus dem Branch `release`. Er wird nur bei einem Release weitergeschoben (Version in `pyproject.toml`, `uv lock`, Tag `vX.Y.Z`, GitHub-Release), nach Zustimmung des Maintainers. Ein Push nach `main` erreicht Nutzer nicht.

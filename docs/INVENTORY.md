@@ -1,6 +1,6 @@
 # Inventar der Bedienvorgänge
 
-Modell DM7, DMXF V2.00 / DM Editor 2.0.0. Erzeugt mit `python -m dm_editor_mcp.inventory` aus `dm_editor_mcp/inventory.py`.
+Modell DM7, DMXF V2.00 und V2.02 / DM Editor 2.0.0 und 2.0.2. Erzeugt mit `python -m dm_editor_mcp.inventory` aus `dm_editor_mcp/inventory.py`.
 
 **Abdeckung: 71 von 76 Bedienvorgängen bestätigt (93 %)**, 1 experimentell, 4 unbekannt. Die Zählung enthält nur, was das Repo als offen nennt. Editor-Seiten, die noch niemand angesehen hat, fehlen, die Gesamtzahl ist also eine Untergrenze.
 

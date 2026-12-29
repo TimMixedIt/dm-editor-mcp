@@ -220,6 +220,25 @@ wheels = [
 ]
 
 [[package]]
+name = "dm-editor-mcp"
+version = "1.0.0"
+source = { editable = "." }
+dependencies = [
+    { name = "mcp" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "mcp", specifier = ">=2,<3" }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pyyaml", specifier = ">=6.0.5" }]
+
+[[package]]
 name = "h11"
 version = "0.16.0"
 source = { registry = "https://pypi.org/simple" }
@@ -848,22 +867,3 @@ sdist = { url = "https://files.pythonhosted.org/packages/5d/3c/8c3871968aa2fd6ec
 wheels = [
     { url = "https://files.pythonhosted.org/packages/52/10/be7ba43079ce8f0d73c4b33a084dcec26e8d99b1ca898158ccbf033e70fd/uvicorn-0.57.0-py3-none-any.whl", hash = "sha256:b43db6f4fd31710c256e4f026f06c04a3a299e41941894a5ceba3b96c137e374", size = 89545, upload-time = "2026-12-14T12:57:27.763Z" },
 ]
-
-[[package]]
-name = "dm-editor-mcp"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "mcp" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "mcp", specifier = ">=2,<3" }]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pyyaml", specifier = ">=6.0.5" }]

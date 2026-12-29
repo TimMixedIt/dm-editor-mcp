@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import functools
+from importlib import metadata
 import hashlib
 import json
 from pathlib import Path
@@ -642,7 +643,7 @@ class Session:
 
 
 session = Session()
-server = MCPServer("dm-editor-mcp", instructions=(
+server = MCPServer("dm-editor-mcp", version=metadata.version("dm-editor-mcp"), instructions=(
     "Offline Yamaha DM7, DM7 Compact, DM5 and DM5 Compact showfile editing (a status is confirmed or experimental per function, the same for all four models). Open a .dmxf, preview_changes, apply_changes, then save_show_as to a NEW file. "
     "The source file is never modified. Channel numbers are one-based. "
     "Before building a showfile from an input list, read get_build_guide (workflow, DM7 limits, template, tool mapping)."))
