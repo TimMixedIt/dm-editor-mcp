@@ -77,7 +77,7 @@ Findet die App `uvx` nicht, trage bei `command` den vollen Pfad ein (`which uvx`
 
 `@release` im Befehl steht für den letzten veröffentlichten Stand ([Releases](https://github.com/TimMixedIt/dm-editor-mcp/releases)). Mit den Befehlen oben holt `uvx` ihn bei jedem Start, du musst nichts tun. Dafür braucht der Start eine Internetverbindung. Entwicklungsstände aus `main` bekommst du so nicht.
 
-Wenn du bei einer bestimmten Version bleiben willst, ersetze `@release` durch das Tag, zum Beispiel `@v1.0.0`.
+Wenn du bei einer bestimmten Version bleiben willst, ersetze `@release` durch das Tag, zum Beispiel `@v1.1.0`.
 
 Wer den Server ohne `@release` eingerichtet hat, sollte den Eintrag anpassen.
 
@@ -112,8 +112,10 @@ Speichere im DM Editor eine leere oder vorhandene Show als `.dmxf` und nenne dem
 | DM7, `.dmxf` V2.00, DM Editor 2.0.0 | bestätigt |
 | DM7, `.dmxf` V2.02, DM Editor 2.0.2 | bestätigt |
 | Andere neuere Unterversionen (V2.01 …) | nutzbar, aber jede Änderung gilt als `experimental` |
-| DM7 Compact, DM5, DM5 Compact, `.dmxf` V2.02, DM Editor 2.0.2 | bestätigt, Status je Funktion wie beim DM7 |
+| DM7 Compact, DM5, DM5 Compact, `.dmxf` V2.02, DM Editor 2.0.2 | bestätigt, Status je Funktion wie beim DM7 (Ausnahme: Dugan Automixer) |
 | Ältere oder andere Hauptversionen, `.dm7f` | nicht unterstützt |
+
+Der Dugan Automixer ist bisher nur auf der DM7 im DM Editor bestätigt. Auf DM7 Compact, DM5 und DM5 Compact gilt er als `experimental`.
 
 Bei den kleineren Modellen lehnt der Server Änderungen ab, die es dort nicht gibt:
 
