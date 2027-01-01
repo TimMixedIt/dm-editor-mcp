@@ -20,7 +20,7 @@ Showfiles für die **Yamaha DM7, DM7 Compact, DM5 und DM5 Compact** offline mit 
 | --- | --- |
 | Inputs und Patch | Namen, Farben, Icons, Fader, Pan, Input-Patch A/B, Stereo-Paare, Ausgangs-Patch |
 | Kanalbearbeitung | Gain, Polarität, Delay, Kanal-EQ, Dynamics |
-| Routing | Bus Setup, Busse, Matrix, Sends, To Stereo, DCA- und Mute-Gruppen, Inserts |
+| Routing | Bus Setup, Busse, Matrix, Sends, To Stereo, DCA- und Mute-Gruppen, Dugan Automixer, Inserts |
 | Racks | Premium Rack, FX und EQ-Rack samt Parametern, Tap Tempo |
 | Szenen und Bedienung | Szenen speichern und abrufen, Recall Safe, Focus, Presets, Custom Fader Banks, User Defined Keys |
 | Dante | Geräte einbinden, Setup, Remote-Headamp |

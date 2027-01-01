@@ -273,6 +273,20 @@ class SessionTests(unittest.TestCase):
             server.apply_bus_setup([server.BusSetupSetting(pair=4, signal_type="STEREO")])
         self.assertEqual(server.get_bus_setup("matrix")[0]["signal_type"], "MONO_X2")
 
+    def test_automixer_tools(self):
+        change = [server.AutomixerSlot(channel=2, weight_db=-4.5, group="b")]
+        self.assertTrue(server.apply_automixer(change, preview=True)["preview"])
+        self.assertEqual(server.get_automixer()["slots"], [])
+        done = server.apply_automixer(change, groups=[server.AutomixerGroup(group="b", mute=True)], meter="input")
+        self.assertEqual({row["status"] for row in done["result"]}, {"confirmed"})
+        got = server.get_automixer()
+        self.assertEqual((got["meter"], got["groups"][1], got["slots"][0]["channel"], got["slots"][0]["weight_db"]),
+                         ("input", {"group": "b", "override": False, "mute": True}, 2, -4.5))
+        with self.assertRaises(ToolError):
+            server.apply_automixer([server.AutomixerSlot(slot=65, group="a")])
+        with self.assertRaises(ValueError):
+            server.AutomixerSlot(slot=1, bypass=True)
+
     def test_to_stereo_tools(self):
         self.assertEqual(server.get_to_stereo(1)[0], {"number": 1, "st_a": True, "st_b": False, "mode": "ST", "to_lcr": False, "csr": 50, "pan": 0})
         change = [server.ToStereoSetting(number=2, mode="LCR", csr=60, to_lcr=True)]
@@ -429,7 +443,7 @@ class StdioTests(unittest.TestCase):
                                      "list_sections", "describe_schema", "read_fields", "apply_field_changes",
                                      "apply_output_patches", "get_sub_in", "apply_sub_in", "copy_blocks_from_show", "list_rack_modules", "get_racks",
                                      "apply_rack_slots", "get_rack_key_in", "apply_rack_key_in", "list_rack_parameters", "get_rack_parameters", "apply_rack_parameters", "list_fx_modules", "get_fx", "apply_fx_slots", "list_fx_parameters", "get_fx_parameters", "apply_fx_parameters", "get_plugin_switches", "apply_plugin_switches", "get_tap_tempo", "apply_tap_tempo", "list_eq_modules", "get_eq", "apply_eq_slots", "get_eq_settings", "apply_eq_settings",
-                                     "list_dante_devices", "get_dante", "apply_dante_devices", "apply_dante_setup", "get_dante_headamp", "apply_dante_headamp", "get_channel_eq", "apply_channel_eq", "get_channel_sends", "apply_channel_sends", "get_buses", "apply_buses", "get_bus_setup", "apply_bus_setup", "get_bus_eq", "apply_bus_eq", "get_groups", "apply_groups", "list_input_presets", "store_input_preset", "recall_input_preset", "rename_input_preset", "delete_input_preset", "list_rack_presets", "store_rack_preset", "recall_rack_preset", "rename_rack_preset", "delete_rack_preset", "get_scenes", "recall_scene", "store_scene", "update_scene", "rename_scene", "delete_scene", "protect_scene", "duplicate_scene", "renumber_scene", "get_fade", "set_fade", "get_recall_safe", "set_recall_safe", "get_focus", "set_focus", "get_dynamics", "apply_dynamics", "get_to_stereo", "apply_to_stereo", "get_insert", "apply_insert", "get_fx_returns", "apply_fx_returns", "get_channel_input", "apply_channel_input", "get_delay_scale", "apply_delay_scale", "get_custom_fader_banks", "apply_custom_fader_banks", "get_user_defined_keys", "list_user_defined_key_functions", "apply_user_defined_keys", "edit_stereo_pair", "get_build_guide"})
+                                     "list_dante_devices", "get_dante", "apply_dante_devices", "apply_dante_setup", "get_dante_headamp", "apply_dante_headamp", "get_channel_eq", "apply_channel_eq", "get_channel_sends", "apply_channel_sends", "get_buses", "apply_buses", "get_bus_setup", "apply_bus_setup", "get_bus_eq", "apply_bus_eq", "get_groups", "apply_groups", "list_input_presets", "store_input_preset", "recall_input_preset", "rename_input_preset", "delete_input_preset", "list_rack_presets", "store_rack_preset", "recall_rack_preset", "rename_rack_preset", "delete_rack_preset", "get_scenes", "recall_scene", "store_scene", "update_scene", "rename_scene", "delete_scene", "protect_scene", "duplicate_scene", "renumber_scene", "get_fade", "set_fade", "get_recall_safe", "set_recall_safe", "get_focus", "set_focus", "get_dynamics", "apply_dynamics", "get_to_stereo", "apply_to_stereo", "get_insert", "apply_insert", "get_fx_returns", "apply_fx_returns", "get_channel_input", "apply_channel_input", "get_delay_scale", "apply_delay_scale", "get_custom_fader_banks", "apply_custom_fader_banks", "get_user_defined_keys", "list_user_defined_key_functions", "apply_user_defined_keys", "edit_stereo_pair", "get_automixer", "apply_automixer", "get_build_guide"})
             self.assertFalse(preview.is_error)
             self.assertTrue(bad.is_error)
             self.assertIn("between 1 and 120", bad.content[0].text)

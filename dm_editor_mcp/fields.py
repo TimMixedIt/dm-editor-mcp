@@ -71,6 +71,11 @@ CONFIRMED_AREAS: tuple[tuple, ...] = (  # (section, path prefix[, fields])
     ("Mixing", r"re:^Mixing/Cue\[\d\]/SubIn(\[0\])?/Line\[\d\]/(Patch|Attenuator)(\[0\])?$", ("Source", "Gain")),
     # m107-m109: FX returns (input patch of a channel)
     ("Mixing", r"re:^Mixing/InputChannel\[\d+\]/InPatch(\[0\])?/Bank\[[01]\]$", ("Source",)),
+    # m600-m605: Dugan automixer, slot of each input channel, slot settings, group masters and meter
+    ("Mixing", r"re:^Mixing/InputChannel\[\d+\]/Automixer(\[0\])?$", ("Assign",)),
+    ("Mixing", r"re:^Mixing/DuganAutomixer(\[0\])?/Channel\[\d+\]$", ("Group", "ChMode", "ChModePreset", "Weight", "Override")),
+    ("Setup", r"re:^Setup/DuganAutomixer(\[0\])?$", ("MeterType",)),
+    ("Setup", r"re:^Setup/DuganAutomixer(\[0\])?/Master\[[0-4]\]$", ("Override", "Mute")),
     ("Mixing", r"re:^Mixing/Tempo\[[0-3]\]$", ("Bpm",)),  # m230-m238: Tap Tempo 1-4
     ("Mixing", "DanteRemoteControl/IOUnit[", ("Gain", "48V", "On")),  # m28: remote head amp gain (0.01 dB), phantom, HPF switch
 )

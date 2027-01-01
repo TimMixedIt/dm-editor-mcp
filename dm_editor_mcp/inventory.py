@@ -85,6 +85,9 @@ _ROWS: tuple[tuple, ...] = (
     ("Routing", "Bus Setup: Stereo-Paar, FIXED, Pan Link", "get_bus_setup, apply_bus_setup", True, True, C, "Setup/Current",
      "Stereo/Mono x2, Fixed/Vari, Pan Link ein/aus", "m64-setup, m65-setup-lib, m66-setup-rt, m424-bs-lib, m425-bs-rt", "test_bus_setup.py, test_setup_roundtrip.py",
      "Mix Minus (Broadcast Package), Pan Link auf Matrix-Paaren"),
+    ("Routing", "Dugan Automixer: Kanalzuweisung, Gewicht, Gruppe, Modus, Preset, Override, Gruppen-Master, Anzeige", "get_automixer, apply_automixer", True, True, C, "Setup/Current",
+     "64 Slots, Gruppen a–e, Gewicht −100,0..+15,0 dB in 0,5-Schritten", "m600-am-base, m601-am-probe, m602-am-preset, m603-am-lib, m604-am-rt, m605-am-rt2", "test_automixer.py, test_server.py",
+     "Nur DM7 (andere Modelle experimentell), Reset des Automixers, Wirkung am Pult"),
     ("Routing", "ST B STEREO/MONO", "get_buses, apply_buses", True, True, C, "Current",
      "", "m61-mono, m62-mono-lib, m63-mono-rt", "test_stereo_mono.py", ""),
     # Busse

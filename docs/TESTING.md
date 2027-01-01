@@ -815,3 +815,20 @@ Dieselbe Abdeckungsreihe wie für die drei anderen Modelle, jetzt für den DM7: 
 
 Laut Maintainer wurde eine mit dem Server gebaute Show auf ein DM7 geladen und ohne Probleme benutzt. Das ist eine Show aus der Praxis, keine Prüfung einzelner Funktionen; an den Status `confirmed`/`experimental` ändert sie nichts.
 
+
+## Dugan Automixer am 1. Januar 2027
+
+DM Editor 2.0.2, DM7, offline, Bedienung per Computer Use. Tools `get_automixer` und `apply_automixer`, Tests in `tests/test_automixer.py`. Die Automixer-Seite öffnet sich über das Automixer-Symbol in der Selected Channel View.
+
+| Datei | Inhalt |
+| --- | --- |
+| `m600-am-base` | Ausgangsdatei (Kopie von `m220-patch-base`) |
+| `m601-am-probe` | im Editor: CH 1, 5 und 11 auf Slot 1–3, Gruppe, Override, Modus, Gewichte −100 und +15 dB, Preset, Mute der Gruppe a, Override der Gruppe b, Anzeige „input“ |
+| `m602-am-preset` | im Editor: Slot 5 auf Gruppe e, Slot 6 auf −9 dB, Master-Preset der Gruppe a |
+| `m603-am-lib` | von der Bibliothek geschrieben (aus `m600`, CH 7/8 gepaart): Slots 1–5, 13 und 64, Master c, d und e, Anzeige „output“ |
+| `m604-am-rt` | `m603` im Editor geladen, CH 8 auf Slot 6, CH 6 auf den belegten Slot 5, gespeichert |
+| `m605-am-rt2` | im Editor: Master-Preset der Gruppe c, Slot 5 geleert, gespeichert |
+
+Befunde: `InputChannel[n]/Automixer/Assign` trägt die Slotnummer (0 = keine). Ein Kanal sitzt in höchstens einem Slot, der Editor fragt vor dem Umsetzen nach. Gruppe 0–4 = a–e, Modus 0 = manual, 1 = auto, 2 = mute, Gewicht in Schritten von 0,5 dB. Master-Override und -Mute stehen in `Setup` und ändern die Modi der Slots nicht. Das Master-Preset schreibt das Preset jedes Slots der Gruppe in dessen Modus und schaltet Override und Mute der Gruppe aus. Die Kanäle eines Stereo-Paares werden einzeln zugewiesen.
+
+Die von der Bibliothek geschriebene Datei wurde vom Editor vollständig angezeigt. Nach dem Zurückspeichern unterschieden sich nur die dort geänderten Zuweisungen und das EditFlag der Szene. Offen: DM7 Compact, DM5 und DM5 Compact, die Reset-Taste und die Wirkung am Pult.

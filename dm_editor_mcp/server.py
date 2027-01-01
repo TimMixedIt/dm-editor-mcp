@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, Strict
 
 from . import compat
 from .channel import TESTED_VERSIONS
-from . import bus as bus_params, bus_setup, channel_eq, channel_input, custom_faders, insert as insert_params, channel_sends, dante, dynamics, fields, fx_params, fx_return, groups, presets, rack, rack_params, rack_presets, recall_filter, scenes, sub_in, switches, to_stereo, user_keys, FADER_OFF, FormatError, InputDifference, InputEdit, InputParameter as P, InputSource, PortKind, ShowFile
+from . import automixer, bus as bus_params, bus_setup, channel_eq, channel_input, custom_faders, insert as insert_params, channel_sends, dante, dynamics, fields, fx_params, fx_return, groups, presets, rack, rack_params, rack_presets, recall_filter, scenes, sub_in, switches, to_stereo, user_keys, FADER_OFF, FormatError, InputDifference, InputEdit, InputParameter as P, InputSource, PortKind, ShowFile
 from .channel import StereoPair
 
 MAX_BATCH = 500
@@ -463,6 +463,27 @@ class ToStereoSetting(BaseModel):
     follow_on: StrictBool | None = None
     follow_fader: StrictBool | None = None
     follow_dca: StrictBool | None = None
+
+class AutomixerSlot(BaseModel):
+    """One of the 64 automixer slots. Give slot, channel or both; only given settings change. channel puts input channel 1-120 into the slot (it leaves its old slot, the slot's old channel leaves), 0 empties the slot; without slot the channel keeps its slot or takes the first free one. Settings stay with the slot when the channel moves. group a-e, mode and preset manual/auto/mute, weight_db -100..15 in steps of 0.5, override = channel override switch."""
+
+    model_config = ConfigDict(extra="forbid")
+    slot: StrictInt | None = None
+    channel: StrictInt | None = None
+    group: Literal["a", "b", "c", "d", "e"] | None = None
+    mode: Literal["manual", "auto", "mute"] | None = None
+    preset: Literal["manual", "auto", "mute"] | None = None
+    weight_db: StrictFloat | StrictInt | None = None
+    override: StrictBool | None = None
+
+class AutomixerGroup(BaseModel):
+    """Master of one automixer group a-e: override and mute switch. recall_preset true is the Editor's preset button: every slot of the group takes its preset mode, and the group's override and mute go off."""
+
+    model_config = ConfigDict(extra="forbid")
+    group: Literal["a", "b", "c", "d", "e"]
+    override: StrictBool | None = None
+    mute: StrictBool | None = None
+    recall_preset: StrictBool | None = None
 
 class ChannelInputSetting(BaseModel):
     """Polarity, digital gain, delay and delay point of one input channel (1-120). Only given fields change. gain_db -96..24 in steps of 0.1, delay_ms 0..1000 in steps of 0.01. On a stereo pair, ganged gain and delay are written to both channels, delay_point always, polarity never."""
@@ -1123,6 +1144,24 @@ def apply_to_stereo(settings: list[ToStereoSetting], source: Literal["channel", 
     """Set To Stereo of input channels or mix buses (all or nothing, limits enforced). Only given fields change. preview=true changes nothing."""
     edits = to_stereo.edits(session.show, [s.model_dump(exclude_none=True) for s in settings], source)
     return _field_result(*fields.edit_fields(session.show, edits, context="pan-link"), preview)
+
+
+@tool(annotations=READ_ONLY)
+def get_automixer(all_slots: bool = False) -> dict[str, Any]:
+    """Dugan automixer: meter type, the group masters a-e and the slots (1-64) with their input channel, group, mode, preset, weight_db and override. Without all_slots only slots with a channel or changed settings are listed."""
+    return automixer.settings(session.show, all_slots)
+
+
+@tool(annotations={"destructiveHint": False, "idempotentHint": False})
+def apply_automixer(slots: list[AutomixerSlot] | None = None, groups: list[AutomixerGroup] | None = None,
+                    meter: Literal["gain", "input", "output"] | None = None, preview: bool = False) -> dict[str, Any]:
+    """Set up the Dugan automixer (all or nothing): assign input channels to slots, set slot settings, group masters and meter type. Confirmed on DM7, experimental on the other models. Channels of a stereo pair are assigned separately, as in the DM Editor. preview=true changes nothing."""
+    edits = automixer.edits(session.show, [s.model_dump(exclude_none=True) for s in slots or []],
+                            [g.model_dump(exclude_none=True) for g in groups or []], meter)
+    if not edits:  # every requested assignment is already there
+        return _field_result(session.show, (), preview)
+    result = _field_result(*fields.edit_fields(session.show, edits), preview)
+    return result if session.show.model == "DM7" else _downgrade(result)
 
 
 @tool(annotations=READ_ONLY)

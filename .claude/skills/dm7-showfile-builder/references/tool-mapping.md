@@ -1,6 +1,6 @@
 # YAML-Vorlage → MCP-Tools (dm-editor-mcp)
 
-Stand 25. Dezember 2026, 68 Tools. Der MCP schreibt direkt in die `.dmxf`, ohne DM Editor. Reihenfolge: `open_show` → Tools mit `preview=true` prüfen → anwenden → `save_show_as` auf eine **neue** Datei.
+Stand 25. Dezember 2026, 70 Tools. Der MCP schreibt direkt in die `.dmxf`, ohne DM Editor. Reihenfolge: `open_show` → Tools mit `preview=true` prüfen → anwenden → `save_show_as` auf eine **neue** Datei.
 
 ## Mapping
 
@@ -17,6 +17,7 @@ Stand 25. Dezember 2026, 68 Tools. Der MCP schreibt direkt in die `.dmxf`, ohne 
 | `buses`, `meta.bus_fader_db` | `apply_buses` | `{bus, name, color, fader_db}` |
 | Bus Setup (vor dem Routing) | `apply_bus_setup` | `{pair: 1, signal_type: STEREO}`; Rückweg `MONO_X2`; `bus_type: FIXED` oder `VARI` nur auf Mono-x2-Paaren (setzt die Sends zurück), `pan_link` nur auf Stereo-Paaren |
 | To Stereo A | `apply_to_stereo` | `{number, st_a}`, Busse mit `source: bus`; bei einem Stereo-Buspaar nur eine der beiden Nummern angeben |
+| Dugan Automixer | `apply_automixer` | `{slots: [{channel, slot, group: a–e, mode, preset, weight_db, override}], groups: [{group, override, mute, recall_preset}], meter}`; ohne `slot` erster freier Slot, `channel: 0` leert einen Slot. Kanäle eines Stereo-Paares einzeln zuweisen. Zurücklesen: `get_automixer` |
 | Insert am Kanal oder Bus | `apply_insert` | `{number, on: true, point, slots: {A: {rack: premium, unit: b, slot, side}}}`; `rack`: premium (`unit` a–d), fx, eq, outboard (`send`, `return`). Patcht den Rack-Eingang mit; `replace: true` übernimmt belegte Patches |
 | FX-Werte | `apply_fx_parameters` | `{slot, parameters}` für alle Reverbs (HD, R3, N2, Early Ref., Gate, Reverse Gate, Space Simulator), Mono Delay, Stereo Delay, Delay LCR, Ping Pong, Cross Delay, Echo sowie Chorus, G Chorus, Symphonic, Flanger, Classic/Vintage Flanger, Phaser, Dyna. Phaser, Dual Pitch, Tremolo, Auto Pan, Rotary Speaker sowie An. Delay Modern/Retro, MBC3, Isolator, Amp Simulator, Comp Distortion, Dyna. Filter, Ring Mod., Dyna. Ring Mod., Vintage Wah; Namen: `list_fx_parameters` |
 | `fx` | `apply_fx_slots` | `{slot, module, input_l: {kind: mix, port}}` |
