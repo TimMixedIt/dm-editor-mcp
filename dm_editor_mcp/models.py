@@ -29,13 +29,14 @@ class Limits:
     dante: int
     bay_l: bool
     premium_rack: bool
+    automixer_slots: int = 64
 
 
 LIMITS = {
     "DM7": Limits("DM7", "DM7", 120, 48, 24, 32, None, 4, 4, 144, True, True),
     "DM7C": Limits("DM7 Compact", "DM7", 72, 48, 24, 16, None, 0, 2, 144, False, True),
-    "DM5": Limits("DM5", "DM5", 60, 24, 12, 32, 16, 0, 0, 64, True, False),
-    "DM5C": Limits("DM5 Compact", "DM5", 48, 24, 12, 16, 16, 0, 0, 64, False, False),
+    "DM5": Limits("DM5", "DM5", 60, 24, 12, 32, 16, 0, 0, 64, True, False, 12),
+    "DM5C": Limits("DM5 Compact", "DM5", 48, 24, 12, 16, 16, 0, 0, 64, False, False, 12),
 }
 MODELS = tuple(LIMITS)
 _CHANNEL_CODES = {"inputs": 0x0C000000, "mixes": 0x10000000, "dcas": 0x1C000000}  # custom fader ChID of number 1
@@ -102,6 +103,12 @@ def check_edits(model: str, edits: Iterable) -> None:
             source = decode_source(edit.value)
             if "port" in source:
                 check_source(model, source["kind"], source["port"])
+        slot = re.search(r"DuganAutomixer/Channel\[(\d+)(?::(\d+))?\]", path)
+        number = int(slot[2] or int(slot[1]) + 1) if slot else 0
+        if edit.field == "Assign" and re.search(r"/Automixer(\[0\])?$", edit.path):
+            number = edit.value
+        if number > limits.automixer_slots:
+            raise ValueError(f"{limits.name} has automixer slots 1-{limits.automixer_slots}")
         if edit.field == "ChID" and type(edit.value) is int:
             for target, (attribute, _) in _NUMBERED.items():
                 offset = edit.value - _CHANNEL_CODES[attribute]

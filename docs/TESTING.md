@@ -831,4 +831,14 @@ DM Editor 2.0.2, DM7, offline, Bedienung per Computer Use. Tools `get_automixer`
 
 Befunde: `InputChannel[n]/Automixer/Assign` trägt die Slotnummer (0 = keine). Ein Kanal sitzt in höchstens einem Slot, der Editor fragt vor dem Umsetzen nach. Gruppe 0–4 = a–e, Modus 0 = manual, 1 = auto, 2 = mute, Gewicht in Schritten von 0,5 dB. Master-Override und -Mute stehen in `Setup` und ändern die Modi der Slots nicht. Das Master-Preset schreibt das Preset jedes Slots der Gruppe in dessen Modus und schaltet Override und Mute der Gruppe aus. Die Kanäle eines Stereo-Paares werden einzeln zugewiesen.
 
-Die von der Bibliothek geschriebene Datei wurde vom Editor vollständig angezeigt. Nach dem Zurückspeichern unterschieden sich nur die dort geänderten Zuweisungen und das EditFlag der Szene. Offen: DM7 Compact, DM5 und DM5 Compact, die Reset-Taste und die Wirkung am Pult.
+Die von der Bibliothek geschriebene Datei wurde vom Editor vollständig angezeigt. Nach dem Zurückspeichern unterschieden sich nur die dort geänderten Zuweisungen und das EditFlag der Szene. Offen an diesem Tag: die anderen Modelle (siehe unten), die Reset-Taste und die Wirkung am Pult.
+
+Nachtrag DM7 Compact, DM5 und DM5 Compact, gleicher Editor, offline. Je Modell Ausgangsdatei, Probe im Editor, von `apply_automixer` geschriebene Datei und zurückgespeicherte Datei (`base`, `probe`, `lib`, `rt`): `m620`–`m623` (DM7 Compact), `m630`–`m633` (DM5), `m640`–`m643` (DM5 Compact).
+
+| Modell | Slots im Editor | Gruppen | höchster Eingang |
+| --- | --- | --- | --- |
+| DM7 Compact | 64 (angesehen: 1–3, 13, 64) | a–e | CH 72 |
+| DM5 | 12 | a–e | CH 60 |
+| DM5 Compact | 12 | a–e | CH 48 |
+
+Nach dem Zurückspeichern war der Automixer bei allen drei Modellen identisch; der Dateivergleich zeigte außer Speicher-Metadaten nur den Projekt-Zeitstempel. Auf DM5 und DM5 Compact behält der Editor auch beschriebene Slots 13 und 64, zeigt sie aber nicht an. Deshalb schreibt der Server dort nur Slot 1–12; ein Kanal in einem höheren Slot wird als `hidden` gemeldet und lässt sich herausnehmen.

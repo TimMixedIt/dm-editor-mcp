@@ -1,6 +1,7 @@
-"""Dugan automixer: which input channel sits in which of the 64 slots, the settings of each slot and the group masters a-e.
+"""Dugan automixer: which input channel sits in which of the 64 slots (DM5 and DM5 Compact: 12), the settings of each slot and the group masters a-e.
 
-Belegt in m600-m605 (DM Editor 2.0.2, DM7; other models unverified):
+Belegt in m600-m605 (DM Editor 2.0.2, DM7) and m620-m643 (DM7 Compact: 64 slots, DM5 and DM5 Compact: 12 slots,
+although their files keep 64):
 - InputChannel[n]/Automixer Assign holds the slot number (1-64, 0 = none). The Editor allows one slot per channel.
 - DuganAutomixer/Channel[slot]: Group 0-4 = a-e, ChMode and ChModePreset 0 = manual, 1 = auto, 2 = mute,
   Override switch, Weight in steps of 0.5 dB (-200..30 = -100.0..+15.0 dB).
@@ -15,6 +16,7 @@ from __future__ import annotations
 from typing import Any
 
 from .fields import FieldEdit, read_fields
+from .models import LIMITS
 from .showfile import ShowFile
 
 SLOTS = 64
@@ -53,10 +55,15 @@ def settings(show: ShowFile, all_slots: bool = False) -> dict[str, Any]:
         if slot:
             channels.setdefault(slot, []).append(index + 1)
     default = {"group": "a", "mode": "auto", "preset": "auto", "weight_db": 0.0, "override": False}
+    limit = LIMITS[show.model].automixer_slots
     slots = []
     for row in _slots(show):
         found = channels.get(row["slot"], [])
-        if not (all_slots or found or any(row[key] != value for key, value in default.items())):
+        if row["slot"] > limit:  # stored, but the model does not have it: only report a channel left there
+            if not found:
+                continue
+            row["hidden"] = True
+        elif not (all_slots or found or any(row[key] != value for key, value in default.items())):
             continue
         row["channel"] = found[0] if found else None
         row["channel_name"] = names[found[0] - 1] if found else None
@@ -89,11 +96,11 @@ def _weight(value: Any) -> int:
     return int(value * 2)
 
 
-def _free_slot(used: set[int]) -> int:
-    for slot in range(1, SLOTS + 1):
+def _free_slot(used: set[int], limit: int) -> int:
+    for slot in range(1, limit + 1):
         if slot not in used:
             return slot
-    raise ValueError(f"All {SLOTS} automixer slots are taken")
+    raise ValueError(f"All {limit} automixer slots are taken")
 
 
 def edits(show: ShowFile, slots: list[dict[str, Any]] | None = None, groups: list[dict[str, Any]] | None = None,
@@ -107,7 +114,8 @@ def edits(show: ShowFile, slots: list[dict[str, Any]] | None = None, groups: lis
     assigned = _assignments(show)
     before = list(assigned)
     count = len(assigned)
-    current = _slots(show)
+    limit = LIMITS[show.model].automixer_slots
+    current = _slots(show)[:limit]
     changed: dict[int, dict[str, int]] = {}
     seen_slots: set[int] = set()
     seen_channels: set[int] = set()
@@ -124,8 +132,10 @@ def edits(show: ShowFile, slots: list[dict[str, Any]] | None = None, groups: lis
                 raise ValueError(f"CH {channel} is given twice")
             seen_channels.add(channel)
         if slot is not None:
-            if type(slot) is not int or not 1 <= slot <= SLOTS:
-                raise ValueError(f"slot must be 1-{SLOTS}")
+            # A channel left in a slot the model does not have can still be taken out.
+            emptying = channel == 0 and not set(item) - {"slot", "channel"}
+            if type(slot) is not int or not 1 <= slot <= (SLOTS if emptying else limit):
+                raise ValueError(f"slot must be 1-{limit}")
             if slot in seen_slots:
                 raise ValueError(f"Slot {slot} is given twice")
             seen_slots.add(slot)
@@ -139,7 +149,9 @@ def edits(show: ShowFile, slots: list[dict[str, Any]] | None = None, groups: lis
     pending.sort(key=lambda entry: entry[2] is None)
     for item, channel, slot in pending:
         if slot is None:
-            slot = assigned[channel - 1] or _free_slot(set(assigned) | seen_slots)
+            slot = assigned[channel - 1]
+            if not 0 < slot <= limit:
+                slot = _free_slot(set(assigned) | seen_slots, limit)
             if slot in seen_slots:
                 raise ValueError(f"CH {channel} sits in slot {slot}, which is given separately; name the slot")
             seen_slots.add(slot)
@@ -147,6 +159,8 @@ def edits(show: ShowFile, slots: list[dict[str, Any]] | None = None, groups: lis
             assigned = [0 if value == slot else value for value in assigned]
             if channel:
                 assigned[channel - 1] = slot
+        if slot > limit:
+            continue
         values = changed.setdefault(slot, {})
         if item.get("group") is not None:
             values["Group"] = _choice(item, "group", {g: i for i, g in enumerate(GROUPS)})

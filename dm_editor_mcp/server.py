@@ -465,7 +465,7 @@ class ToStereoSetting(BaseModel):
     follow_dca: StrictBool | None = None
 
 class AutomixerSlot(BaseModel):
-    """One of the 64 automixer slots. Give slot, channel or both; only given settings change. channel puts input channel 1-120 into the slot (it leaves its old slot, the slot's old channel leaves), 0 empties the slot; without slot the channel keeps its slot or takes the first free one. Settings stay with the slot when the channel moves. group a-e, mode and preset manual/auto/mute, weight_db -100..15 in steps of 0.5, override = channel override switch."""
+    """One of the 64 automixer slots (1-12 on DM5 and DM5 Compact). Give slot, channel or both; only given settings change. channel puts input channel 1-120 into the slot (it leaves its old slot, the slot's old channel leaves), 0 empties the slot; without slot the channel keeps its slot or takes the first free one. Settings stay with the slot when the channel moves. group a-e, mode and preset manual/auto/mute, weight_db -100..15 in steps of 0.5, override = channel override switch."""
 
     model_config = ConfigDict(extra="forbid")
     slot: StrictInt | None = None
@@ -1148,20 +1148,19 @@ def apply_to_stereo(settings: list[ToStereoSetting], source: Literal["channel", 
 
 @tool(annotations=READ_ONLY)
 def get_automixer(all_slots: bool = False) -> dict[str, Any]:
-    """Dugan automixer: meter type, the group masters a-e and the slots (1-64) with their input channel, group, mode, preset, weight_db and override. Without all_slots only slots with a channel or changed settings are listed."""
+    """Dugan automixer: meter type, the group masters a-e and the slots (1-64, DM5 and DM5 Compact 1-12) with their input channel, group, mode, preset, weight_db and override. Without all_slots only slots with a channel or changed settings are listed."""
     return automixer.settings(session.show, all_slots)
 
 
 @tool(annotations={"destructiveHint": False, "idempotentHint": False})
 def apply_automixer(slots: list[AutomixerSlot] | None = None, groups: list[AutomixerGroup] | None = None,
                     meter: Literal["gain", "input", "output"] | None = None, preview: bool = False) -> dict[str, Any]:
-    """Set up the Dugan automixer (all or nothing): assign input channels to slots, set slot settings, group masters and meter type. Confirmed on DM7, experimental on the other models. Channels of a stereo pair are assigned separately, as in the DM Editor. preview=true changes nothing."""
+    """Set up the Dugan automixer (all or nothing): assign input channels to slots, set slot settings, group masters and meter type. Channels of a stereo pair are assigned separately, as in the DM Editor. preview=true changes nothing."""
     edits = automixer.edits(session.show, [s.model_dump(exclude_none=True) for s in slots or []],
                             [g.model_dump(exclude_none=True) for g in groups or []], meter)
     if not edits:  # every requested assignment is already there
         return _field_result(session.show, (), preview)
-    result = _field_result(*fields.edit_fields(session.show, edits), preview)
-    return result if session.show.model == "DM7" else _downgrade(result)
+    return _field_result(*fields.edit_fields(session.show, edits), preview)
 
 
 @tool(annotations=READ_ONLY)

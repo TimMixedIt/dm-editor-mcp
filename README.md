@@ -112,10 +112,8 @@ Speichere im DM Editor eine leere oder vorhandene Show als `.dmxf` und nenne dem
 | DM7, `.dmxf` V2.00, DM Editor 2.0.0 | bestätigt |
 | DM7, `.dmxf` V2.02, DM Editor 2.0.2 | bestätigt |
 | Andere neuere Unterversionen (V2.01 …) | nutzbar, aber jede Änderung gilt als `experimental` |
-| DM7 Compact, DM5, DM5 Compact, `.dmxf` V2.02, DM Editor 2.0.2 | bestätigt, Status je Funktion wie beim DM7 (Ausnahme: Dugan Automixer) |
+| DM7 Compact, DM5, DM5 Compact, `.dmxf` V2.02, DM Editor 2.0.2 | bestätigt, Status je Funktion wie beim DM7 |
 | Ältere oder andere Hauptversionen, `.dm7f` | nicht unterstützt |
-
-Der Dugan Automixer ist bisher nur auf der DM7 im DM Editor bestätigt. Auf DM7 Compact, DM5 und DM5 Compact gilt er als `experimental`.
 
 Bei den kleineren Modellen lehnt der Server Änderungen ab, die es dort nicht gibt:
 
@@ -126,6 +124,7 @@ Bei den kleineren Modellen lehnt der Server Änderungen ab, die es dort nicht gi
 | OMNI-Eingänge | 16 | 32 | 16 |
 | AES/EBU | nur Ausgang 1–2 | keins | keins |
 | Fader-Bays | ohne Bay L | Bay L und C | nur Bay C |
+| Automixer-Slots | 64 | 12 | 12 |
 | Premium Rack | wie DM7 | wird nicht geschrieben | wird nicht geschrieben |
 
 Das Premium Rack eines DM5 braucht eine PY-DSP-Karte, die sich aus der Showfile nicht belegen lässt.

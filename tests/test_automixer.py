@@ -2,8 +2,9 @@
 
 from pathlib import Path
 import unittest
+from unittest import mock
 
-from dm_editor_mcp import ShowFile, automixer, fields as f
+from dm_editor_mcp import ShowFile, automixer, fields as f, models
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "local"
 EDITOR = ("m600-am-base", "m601-am-probe", "m602-am-preset", "m603-am-lib", "m604-am-rt", "m605-am-rt2")
@@ -82,6 +83,33 @@ class RuleTests(unittest.TestCase):
         moved, _ = apply(result, {"slots": [{"slot": 2, "channel": 3}]})
         self.assertEqual(taken(moved), {2: 3, 3: 4})
         self.assertEqual(automixer.edits(moved, [{"slot": 2, "channel": 3}]), [])
+
+
+    def test_dm5_has_12_slots(self):
+        stored, _ = apply(self.show, {"slots": [{"slot": 13, "channel": 3}]})
+        for model in ("DM5", "DM5C"):
+            with self.subTest(model=model), mock.patch.object(ShowFile, "model", new_callable=mock.PropertyMock, return_value=model):
+                for bad in ({"slot": 13, "channel": 1}, {"slot": 64, "group": "b"}, {"slot": 13, "channel": 0, "group": "b"}):
+                    with self.assertRaisesRegex(ValueError, "slot must be 1-12"):
+                        automixer.edits(self.show, [bad])
+                full = [{"slot": slot, "channel": slot} for slot in range(1, 13)]
+                with self.assertRaisesRegex(ValueError, "All 12"):
+                    automixer.edits(self.show, full + [{"channel": 13}])
+                self.assertEqual(len(automixer.settings(self.show, True)["slots"]), 12)
+                self.assertTrue(automixer.settings(stored)["slots"][0]["hidden"])
+                emptied, _ = apply(stored, {"slots": [{"slot": 13, "channel": 0}]})
+                self.assertEqual(automixer.settings(emptied)["slots"], [])
+                moved, _ = apply(stored, {"slots": [{"channel": 3}]})
+                self.assertEqual([(row["slot"], row["channel"]) for row in automixer.settings(moved)["slots"]], [(1, 3)])
+
+
+class ModelTests(unittest.TestCase):
+    def test_field_writes_beyond_the_slots_are_refused(self):
+        for path, field, value in (("DuganAutomixer/Channel[12]", "Group", 1), ("InputChannel[0]/Automixer", "Assign", 13)):
+            with self.subTest(path=path):
+                models.check_edits("DM7C", [f.FieldEdit("Mixing", path, field, value)])
+                with self.assertRaisesRegex(ValueError, "automixer slots 1-12"):
+                    models.check_edits("DM5", [f.FieldEdit("Mixing", path, field, value)])
 
 
 if __name__ == "__main__":
