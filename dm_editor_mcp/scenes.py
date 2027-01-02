@@ -240,8 +240,8 @@ def _focus_blocks(section: Section) -> list[tuple[tuple[str, int], ...]]:
 
 
 def _factory_info(inner: Container, section: Section, keep_recall: bool = False) -> bool:
-    """True when only fields that store writes itself differ from the factory SceneInfo (with `keep_recall`: or Focus
-    and Fade, which Store and Update carry over, m313 and m315)."""
+    """True when only fields that store writes itself differ from the factory SceneInfo (with `keep_recall`: or Focus,
+    Fade and Individual Fade, which Store and Update carry over)."""
     data = bytearray(inner.data)
     info = (("Info", 0),)
     for field in ("ProductName", "ProductSubName", "Protect", "Title", "Comment"):
@@ -254,7 +254,7 @@ def _factory_info(inner: Container, section: Section, keep_recall: bool = False)
         start, size = section.locate_block(path)
         data[start:start + size] = bytes(size)
     if keep_recall:
-        for path in _focus_blocks(section) + [(("Fading", 0),)]:
+        for path in _focus_blocks(section) + [(("Fading", 0),), (("IndividualFading", 0),)]:
             start, size = section.locate_block(path)
             data[start:start + size] = bytes(size)
     return hashlib.sha256(data[_payload(section)]).hexdigest() == (FACTORY_INFO_NO_RECALL if keep_recall else FACTORY_INFO)
@@ -338,7 +338,7 @@ def _build_scene(show: ShowFile, title: str, comment: str, now: datetime | None,
     if info is not None:
         _put_info(sections["SceneInfo"], filled, info)
     elif not _factory_info(source, sections["SceneInfo"], keep_recall=True):
-        raise ValueError("The current scene info has Individual Fade or other non-factory settings; storing them is not verified")
+        raise ValueError("The current scene info has non-factory settings besides Focus and Fade; storing them is not verified")
     _fill_info(filled, source, sections, title, comment, now or datetime.now(timezone.utc), show.model)
     records = {}
     for part in source.records:
@@ -391,7 +391,7 @@ def update(show: ShowFile, number: str, now: datetime | None = None) -> tuple[Sh
     _writable(number, scene)
     old = next(e for e in _entries(show, "Scn/UserA") if e[0].name == scene["file"])
     if not _factory_info(old[1], old[2]["SceneInfo"], keep_recall=True):
-        raise ValueError(f"Scene {number} has Individual Fade or other non-factory settings; updating it is not verified")
+        raise ValueError(f"Scene {number} has non-factory settings besides Focus and Fade; updating it is not verified")
     file, content = _build_scene(show, scene["title"], scene["comment"], now, _scene_info(show, scene["file"]))
     info = _last_info(show, state)
 
@@ -574,7 +574,8 @@ def duplicate(show: ShowFile, number: str, new_number: str | None = None) -> tup
 
 # Fade Time of a scene (m305, m313 ... m315): SceneInfo/Fading holds FadeTime in 0.1 s, On (the Fade button of the
 # list) and one switch per channel; a stereo master is an L and an R entry. A recall ends on the same values with or
-# without fade. Individual Fade (IndividualFading) is not handled.
+# without fade. Individual Fade (the Individual button) is IndividualFading: On, and per channel FadeTime and
+# StartOffset in 0.1 s plus the Fader switch; input channels have a Pan switch too.
 FADE_TARGETS = {"input": ("InputChannel", 120, 1), "mix": ("Mix", 48, 1), "matrix": ("Matrix", 12, 1),
                 "stereo": ("Stereo", 2, 2), "dca": ("DCA", 24, 1)}
 FADE_MAX = 600  # tenths of a second; 0.0 to 60.0 s as in the Yamaha reference manual
@@ -585,8 +586,61 @@ def _scene_info_section(show: ShowFile, file: str) -> tuple[Container, Section]:
     return inner, sections["SceneInfo"]
 
 
+INDIVIDUAL_KEYS = {"seconds": "FadeTime", "offset": "StartOffset"}
+
+
+def _switches(target: str) -> dict[str, str]:
+    return {"fader": "Fader", "pan": "Pan"} if target == "input" else {"fader": "Fader"}
+
+
+def _tenths(value: Any, label: str) -> int:
+    if type(value) not in (int, float) or not 0 <= round(value * 10) <= FADE_MAX or abs(value * 10 - round(value * 10)) > 1e-6:
+        raise ValueError(f"{label} must be 0.0 to 60.0 in steps of 0.1")
+    return round(value * 10)
+
+
+def _individual(show: ShowFile, inner: Container, section: Section) -> list[dict[str, Any]]:
+    """Channels with any individual fade setting; a stereo master is reported from its L entry."""
+    found = []
+    for target, (collection, count, stride) in FADE_TARGETS.items():
+        for n in range(models.cap(show.model, target, count)):
+            path = (("IndividualFading", 0), (collection, n * stride))
+            values = {key: _read(inner, section, path, field) / 10 for key, field in INDIVIDUAL_KEYS.items()}
+            values |= {key: bool(_read(inner, section, path + ((child, 0),), "On"))
+                       for key, child in _switches(target).items()}
+            if any(values.values()):
+                found.append({"target": target, "number": n + 1, **values})
+    return found
+
+
+def _individual_values(show: ShowFile, items: list[dict[str, Any]]) -> list[tuple[tuple[tuple[str, int], ...], str, int]]:
+    values, seen = [], set()
+    for item in items:
+        target, number = item.get("target"), item.get("number")
+        if target not in FADE_TARGETS:
+            raise ValueError(f"individual takes the targets {', '.join(FADE_TARGETS)}")
+        collection, count, stride = FADE_TARGETS[target]
+        if type(number) is not int or not 1 <= number <= count:
+            raise ValueError(f"{target} needs a number from 1 to {count}")
+        models.check_number(show.model, target, number)
+        if (target, number) in seen:
+            raise ValueError(f"{target} {number} is given twice")
+        seen.add((target, number))
+        switches = _switches(target)
+        unknown = set(item) - {"target", "number", *INDIVIDUAL_KEYS, *switches}
+        if unknown:
+            raise ValueError(f"{target} has no {', '.join(sorted(unknown))}")
+        if len(item) == 2:
+            raise ValueError(f"{target} {number}: give fader, pan, seconds or offset")
+        for i in range(stride):
+            path = (("IndividualFading", 0), (collection, (number - 1) * stride + i))
+            values += [(path, field, _tenths(item[key], key)) for key, field in INDIVIDUAL_KEYS.items() if key in item]
+            values += [(path + ((child, 0),), "On", int(bool(item[key]))) for key, child in switches.items() if key in item]
+    return values
+
+
 def fade_settings(show: ShowFile, number: str) -> dict[str, Any]:
-    """Fade switch, time and faded channels of one stored bank A scene. Read only."""
+    """Fade and Individual Fade of one stored bank A scene. Read only."""
     _, scene = _stored(show, number)
     inner, section = _scene_info_section(show, scene["file"])
     base = (("Fading", 0),)
@@ -596,25 +650,29 @@ def fade_settings(show: ShowFile, number: str) -> dict[str, Any]:
         channels[target] = [n + 1 for n in range(count)
                             if any(_read(inner, section, base + ((collection, n * stride + i),), "On") for i in range(stride))]
     return {"scene": number, "title": scene["title"], "fade_on": bool(_read(inner, section, base, "On")),
-            "seconds": _read(inner, section, base, "FadeTime") / 10, "channels": channels}
+            "seconds": _read(inner, section, base, "FadeTime") / 10, "channels": channels,
+            "individual_on": bool(_read(inner, section, (("IndividualFading", 0),), "On")),
+            "individual": _individual(show, inner, section)}
 
 
 def set_fade(show: ShowFile, number: str, fade_on: bool | None = None, seconds: float | None = None,
-             channels: dict[str, list[int]] | None = None) -> tuple[ShowFile, dict[str, Any]]:
-    """Set the Fade switch, time and channels of a stored scene. A target in `channels` replaces its whole list."""
+             channels: dict[str, list[int]] | None = None, individual_on: bool | None = None,
+             individual: list[dict[str, Any]] | None = None) -> tuple[ShowFile, dict[str, Any]]:
+    """Set Fade and Individual Fade of a stored scene. A target in `channels` replaces its whole list; `individual`
+    changes only the keys given for the channels named."""
     state, scene = _stored(show, number)
     _writable(number, scene)
-    if fade_on is None and seconds is None and not channels:
-        raise ValueError("Give fade_on, seconds, channels or several")
+    if fade_on is None and seconds is None and not channels and individual_on is None and not individual:
+        raise ValueError("Give fade_on, seconds, channels, individual_on, individual or several")
     values: list[tuple[tuple[tuple[str, int], ...], str, int]] = []
     base = (("Fading", 0),)
     if fade_on is not None:
         values.append((base, "On", int(bool(fade_on))))
     if seconds is not None:
-        tenths = round(seconds * 10)
-        if not 0 <= tenths <= FADE_MAX or abs(seconds * 10 - tenths) > 1e-6:
-            raise ValueError("seconds must be 0.0 to 60.0 in steps of 0.1")
-        values.append((base, "FadeTime", tenths))
+        values.append((base, "FadeTime", _tenths(seconds, "seconds")))
+    if individual_on is not None:
+        values.append(((("IndividualFading", 0),), "On", int(bool(individual_on))))
+    values += _individual_values(show, individual or [])
     for target, numbers in (channels or {}).items():
         if target not in FADE_TARGETS:
             raise ValueError(f"channels takes {', '.join(FADE_TARGETS)}")
@@ -628,4 +686,5 @@ def set_fade(show: ShowFile, number: str, fade_on: bool | None = None, seconds: 
             values += [(base + ((collection, n * stride + i),), "On", int(n + 1 in numbers)) for i in range(stride)]
     result, changed = _change_info(show, state, scene, values)
     after = fade_settings(result, number)
-    return result, {**after, "changed_entries": changed, "status": "confirmed"}
+    status = "experimental" if individual_on is not None or individual else "confirmed"  # no Editor roundtrip yet
+    return result, {**after, "changed_entries": changed, "status": status}

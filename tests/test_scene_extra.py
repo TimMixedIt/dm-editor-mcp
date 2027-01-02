@@ -74,6 +74,21 @@ class SceneExtraTests(unittest.TestCase):
         self.assertEqual((info["number"], info["protect"]), ("2.00", True))
         self.assert_same(got, "m316-scnx-delete-dup-protected")
 
+    def test_individual_fade_carries_over(self):
+        items = [{"target": "input", "number": 1, "fader": True, "pan": True, "seconds": 60.0, "offset": 59.0},
+                 {"target": "stereo", "number": 2, "fader": True, "seconds": 1.5}]
+        show, info = scenes.set_fade(_open("m305-scnx-fade"), "8.50", individual_on=True, individual=items)
+        self.assertEqual((info["status"], info["individual_on"]), ("experimental", True))
+        show = scenes.store(scenes.recall(show, "8.50")[0], "X")[0]
+        show = scenes.update(show, "9.00")[0]
+        stored = scenes.fade_settings(show, "9.00")
+        self.assertEqual([(i["target"], i["number"], i["seconds"], i["offset"]) for i in stored["individual"]],
+                         [("input", 1, 60.0, 59.0), ("stereo", 2, 1.5, 0.0)])
+        for bad in ({"target": "mix", "number": 1, "pan": True}, {"target": "input", "number": 1},
+                    {"target": "input", "number": 1, "offset": 60.1}, {"target": "dca", "number": 25, "fader": True}):
+            with self.assertRaises(ValueError):
+                scenes.set_fade(show, "9.00", individual=[bad])
+
     def test_refusals(self):
         show = _open("m316-scnx-delete-dup-protected")
         for call in (lambda: scenes.renumber(show, "1.00", "3.00"), lambda: scenes.renumber(show, "8.50", "9.00"),

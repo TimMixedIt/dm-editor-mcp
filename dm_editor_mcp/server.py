@@ -1283,6 +1283,16 @@ class RecallSafeObject(BaseModel):
     parameters: Literal["all"] | list[StrictStr] | None = None
 
 
+class IndividualFade(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target: Literal["input", "mix", "matrix", "stereo", "dca"]
+    number: StrictInt
+    fader: StrictBool | None = None
+    pan: StrictBool | None = None
+    seconds: float | None = None
+    offset: float | None = None
+
+
 class FocusObject(BaseModel):
     model_config = ConfigDict(extra="forbid")
     target: Literal["input", "mix", "matrix", "stereo", "dca", "mix_bus_type", "geq_rack", "effect_rack", "premium_rack",
@@ -1415,14 +1425,14 @@ def recall_scene(number: StrictStr, preview: bool = False) -> dict[str, Any]:
 
 @tool(annotations={"destructiveHint": False, "idempotentHint": False})
 def store_scene(title: StrictStr, number: StrictStr | None = None, comment: StrictStr = "", preview: bool = False) -> dict[str, Any]:
-    """Store the current state as a NEW scene in bank A, like the DM Editor's Store: mixing, processing, FX and Premium Rack, title (1-16 ASCII characters), comment (0-32) and UTC time stamp. number is any free number from "1.00" to "499.99"; without it the next whole one after the highest is used (the DM Editor proposes the next free one after the current scene). Existing scenes are never overwritten (use update_scene). Focus and Fade settings of the last recalled scene carry over, as in the Editor. Bank B and Individual Fade are not supported. preview=true changes nothing."""
+    """Store the current state as a NEW scene in bank A, like the DM Editor's Store: mixing, processing, FX and Premium Rack, title (1-16 ASCII characters), comment (0-32) and UTC time stamp. number is any free number from "1.00" to "499.99"; without it the next whole one after the highest is used (the DM Editor proposes the next free one after the current scene). Existing scenes are never overwritten (use update_scene). Focus, Fade and Individual Fade of the last recalled scene carry over, as in the Editor. Bank B is not supported. preview=true changes nothing."""
     result, entry = scenes.store(session.show, title, number, comment)
     return session.stage(result, {"kind": "store_scene", **entry}, preview)
 
 
 @tool(annotations={"destructiveHint": True, "idempotentHint": False})
 def update_scene(number: StrictStr, preview: bool = False) -> dict[str, Any]:
-    """Overwrite stored scene `number` of bank A with the current state, like the DM Editor's Update: title and comment stay, the time stamp is new and it becomes the last recalled scene. The old content of the scene is gone in the saved copy. The Focus and Fade settings of the scene stay. Refused for protected scenes and for scenes with Individual Fade. preview=true changes nothing."""
+    """Overwrite stored scene `number` of bank A with the current state, like the DM Editor's Update: title and comment stay, the time stamp is new and it becomes the last recalled scene. The old content of the scene is gone in the saved copy. The Focus, Fade and Individual Fade settings of the scene stay. Refused for protected scenes. preview=true changes nothing."""
     result, entry = scenes.update(session.show, number)
     return session.stage(result, {"kind": "update_scene", **entry}, preview)
 
@@ -1464,15 +1474,17 @@ def renumber_scene(number: StrictStr, new_number: StrictStr, preview: bool = Fal
 
 @tool(annotations=READ_ONLY)
 def get_fade(number: StrictStr) -> dict[str, Any]:
-    """Fade Time of stored scene `number` of bank A: switch, seconds and the faded input, mix, matrix, stereo and dca channels. Read only."""
+    """Fade Time of stored scene `number` of bank A: switch, seconds and the faded input, mix, matrix, stereo and dca channels, and Individual Fade (switch and every channel with a setting). Read only."""
     return scenes.fade_settings(session.show, number)
 
 
 @tool(annotations={"destructiveHint": False, "idempotentHint": True})
 def set_fade(number: StrictStr, fade_on: StrictBool | None = None, seconds: float | None = None,
-             channels: dict[str, list[StrictInt]] | None = None, preview: bool = False) -> dict[str, Any]:
-    """Set Fade Time of stored scene `number` of bank A: fade_on is the Fade button, seconds 0.0 to 60.0 in steps of 0.1, channels maps input (1-120), mix (1-48), matrix (1-12), stereo (1-2: ST A, ST B) or dca (1-24) to the numbers that fade; a given list replaces that target (empty list: none), other targets stay. A recall ends on the same values with or without fade. Refused for protected scenes. Individual Fade is not supported. preview=true changes nothing."""
-    result, entry = scenes.set_fade(session.show, number, fade_on, seconds, channels)
+             channels: dict[str, list[StrictInt]] | None = None, individual_on: StrictBool | None = None,
+             individual: list[IndividualFade] | None = None, preview: bool = False) -> dict[str, Any]:
+    """Set Fade Time of stored scene `number` of bank A: fade_on is the Fade button, seconds 0.0 to 60.0 in steps of 0.1, channels maps input (1-120), mix (1-48), matrix (1-12), stereo (1-2: ST A, ST B) or dca (1-24) to the numbers that fade; a given list replaces that target (empty list: none), other targets stay. individual_on is the Individual button; individual sets single channels: fader (and pan, input only) switch it on for the channel, seconds is its fade time and offset its start offset, both 0.0 to 60.0; only the keys given change. A recall ends on the same values with or without fade. Refused for protected scenes. preview=true changes nothing."""
+    items = None if individual is None else [i.model_dump(exclude_none=True) for i in individual]
+    result, entry = scenes.set_fade(session.show, number, fade_on, seconds, channels, individual_on, items)
     return session.stage(result, {"kind": "set_fade", **entry}, preview)
 
 
