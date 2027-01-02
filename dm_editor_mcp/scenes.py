@@ -686,5 +686,4 @@ def set_fade(show: ShowFile, number: str, fade_on: bool | None = None, seconds: 
             values += [(base + ((collection, n * stride + i),), "On", int(n + 1 in numbers)) for i in range(stride)]
     result, changed = _change_info(show, state, scene, values)
     after = fade_settings(result, number)
-    status = "experimental" if individual_on is not None or individual else "confirmed"  # no Editor roundtrip yet
-    return result, {**after, "changed_entries": changed, "status": status}
+    return result, {**after, "changed_entries": changed, "status": "confirmed"}

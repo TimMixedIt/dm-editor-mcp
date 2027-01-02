@@ -78,7 +78,7 @@ class SceneExtraTests(unittest.TestCase):
         items = [{"target": "input", "number": 1, "fader": True, "pan": True, "seconds": 60.0, "offset": 59.0},
                  {"target": "stereo", "number": 2, "fader": True, "seconds": 1.5}]
         show, info = scenes.set_fade(_open("m305-scnx-fade"), "8.50", individual_on=True, individual=items)
-        self.assertEqual((info["status"], info["individual_on"]), ("experimental", True))
+        self.assertEqual((info["status"], info["individual_on"]), ("confirmed", True))
         show = scenes.store(scenes.recall(show, "8.50")[0], "X")[0]
         show = scenes.update(show, "9.00")[0]
         stored = scenes.fade_settings(show, "9.00")
@@ -88,6 +88,19 @@ class SceneExtraTests(unittest.TestCase):
                     {"target": "input", "number": 1, "offset": 60.1}, {"target": "dca", "number": 25, "fader": True}):
             with self.assertRaises(ValueError):
                 scenes.set_fade(show, "9.00", individual=[bad])
+
+    @unittest.skipUnless((FIXTURES / "m702-indfade-rt.dmxf").is_file(), "Local m701/m702 Individual Fade files are absent")
+    def test_individual_fade_editor(self):
+        # m702-rt: the Editor recalled 8.50 of the library file, stored it as 9.00 and saved
+        editor = _open("m702-indfade-rt")
+        scene = next(s for s in scenes.settings(editor)["scenes"] if s["number"] == "9.00")
+        at = scenes.datetime.strptime(scene["stored"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=scenes.timezone.utc)
+        built = scenes.recall(_open("m702-indfade-lib"), "8.50")[0]
+        built = scenes.store(built, "SOUNDCHK", comment="base state", now=at)[0]
+        # DM Editor 2.0.2 writes its file version (V2.02, header byte 0x36) into every entry
+        a, b = ({k: v[:0x36] + v[0x37:] for k, v in _content(show).items()} for show in (built, editor))
+        self.assertEqual(sorted(a, key=repr), sorted(b, key=repr))
+        self.assertEqual([k for k in a if a[k] != b[k]], [])
 
     def test_refusals(self):
         show = _open("m316-scnx-delete-dup-protected")

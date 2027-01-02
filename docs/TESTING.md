@@ -587,6 +587,15 @@ Befunde:
 
 **Editor-Abnahme:** `m320-scnx-lib` (Bibliothek: Fade 12,3 und 60,0 s, Duplizieren mit und ohne eigene Nummer, Nummern 7.25, 499.99 und 1.01, Store nach Focus-Abruf) zeigte nach „Load with System Setting“ die Liste wie geschrieben. Nach Recall von 3.00 und File > Save ist `m321-scnx-rt` inhaltsgleich mit `recall_scene("3.00")` auf `m320`, ausgenommen Speicher-IDs, Projekt-Zeitstempel und die `.old`-Sicherungen.
 
+## Individual Fade (2. Januar 2027)
+
+DM7, DM Editor 2.0.2, Datei V2.00 als Ausgangsstand, offline, Bedienung per Computer Use. `get_fade` / `set_fade` mit `individual_on` und `individual`.
+
+- Im Editor: Scene List → Fade Time → **Individual**, dann **Set**. Je Kanal Fade Time und Start Offset (0,0–60,0 s) und der Schalter Fader, an Eingängen zusätzlich Pan. Änderungen werden erst mit **Apply** beim Schließen der Ansicht übernommen.
+- Datei: SceneInfo `IndividualFading` (`On`, je Kanal `FadeTime` und `StartOffset` in 0,1 s, `Fader/On`, `Pan/On`). ST L und R sind gekoppelt.
+- `m701-indfade-editor` (im Editor auf 8.50 gesetzt: CH 1, MX 1, ST A): gegenüber dem Nachbau mit `set_fade` weicht nur die Bildschirmauswahl in `ConsoleSetup` ab.
+- `m702-indfade-lib` → `m702-indfade-rt` (Bibliotheksdatei geladen, 8.50 abgerufen, als 9.00 gespeichert): inhaltsgleich mit `recall_scene` + `store_scene`, ausgenommen das Versionsbyte V2.02, das der Editor 2.0.2 schreibt.
+
 ## Focus und Recall Safe auf Racks und übrigen Objekten (27. Dezember 2026)
 
 DM7, DMXF V2.00, DM Editor 2.0.0, offline, Bedienung per Computer Use.
