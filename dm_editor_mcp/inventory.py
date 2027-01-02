@@ -36,7 +36,7 @@ _ROWS: tuple[tuple, ...] = (
     ("Inputs", "Kanalname", "get_channels, apply_changes", True, True, C, "Current",
      "1–8 ASCII-Zeichen", "04-name-ch01, p1-roundtrip", "test_input_edits.py", ""),
     ("Inputs", "Kanalfarbe", "get_channels, apply_changes", True, True, C, "Current",
-     "10 Farben + OFF", "catalog-final-rt", "test_catalog_roundtrip.py", "Vorlagenfarbe „cyan“ gibt es nicht"),
+     "10 Farben + OFF", "catalog-final-rt", "test_catalog_roundtrip.py", "SkyBlue zeigt der Editor als Cyan, Pink als Magenta"),
     ("Inputs", "Kanal-Icon", "get_channels, apply_changes", True, True, C, "Current",
      "57 Icons inkl. Blank", "catalog-final-rt", "test_catalog_roundtrip.py", ""),
     ("Inputs", "Kanalfader", "get_channels, apply_changes", True, True, C, "Current",

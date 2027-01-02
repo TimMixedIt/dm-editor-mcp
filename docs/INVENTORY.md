@@ -22,7 +22,7 @@ Modell DM7, DMXF V2.00 und V2.02 / DM Editor 2.0.0 und 2.0.2. Erzeugt mit `pytho
 | Vorgang | Tool | Status | Bereich | Getestet | Fixture | Test | Offen |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kanalname | get_channels, apply_changes | confirmed | Current | 1–8 ASCII-Zeichen | 04-name-ch01, p1-roundtrip | test_input_edits.py | – |
-| Kanalfarbe | get_channels, apply_changes | confirmed | Current | 10 Farben + OFF | catalog-final-rt | test_catalog_roundtrip.py | Vorlagenfarbe „cyan“ gibt es nicht |
+| Kanalfarbe | get_channels, apply_changes | confirmed | Current | 10 Farben + OFF | catalog-final-rt | test_catalog_roundtrip.py | SkyBlue zeigt der Editor als Cyan, Pink als Magenta |
 | Kanal-Icon | get_channels, apply_changes | confirmed | Current | 57 Icons inkl. Blank | catalog-final-rt | test_catalog_roundtrip.py | – |
 | Kanalfader | get_channels, apply_changes | confirmed | Current | −∞, +3,90, −5,00 dB; Grenzen −138..+10 dB in Python | p1-roundtrip | test_input_edits.py | – |
 | Kanal ON | get_channels, apply_changes | confirmed | Current | – | p1-roundtrip | test_input_edits.py | – |

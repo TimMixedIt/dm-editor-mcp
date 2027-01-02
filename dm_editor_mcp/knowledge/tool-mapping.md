@@ -44,7 +44,6 @@ Bypass und Tap Tempo: `apply_plugin_switches` (`bypass`, `tempo: 1–4 | "midi_c
 - **Dual-Seiten:** `input_l`/`input_r` sind InputPort 1/2. Dass das bei Dual-Modulen Seite A/B ist, ist eine Annahme.
 - **Dynamics-Typ „Comp“** ohne Zusatz im Original: Legacy Comp oder Comp 260.
 - **EQ-Band und Q:** im Original nur Frequenz und Gain.
-- **Farbe „cyan“:** kein Tool-Wert.
 
 User Defined Keys (Surface und Utility Screen, z. B. Tap Tempo), User Defined Knobs, Encoder Mode und DM7-Control-Tasten gehen über `apply_user_defined_keys`; Funktionen vorher mit `list_user_defined_key_functions` nachschlagen.\n\nAbgedeckt (anders als vorher angenommen): DCA-Namen, -Farben und -Zuweisung (`apply_groups`, bestätigt m41–m43, m53, m54) und Kanal-Dynamics-Key-In (`apply_dynamics` mit `key_in`, z. B. `MIX_OUT` mit `mix: 4`). Ob Kanal-Dynamics-Key-In die Sidechain-Lösung der Vorlage (DynamicEQ4 im Premium-Rack) ersetzen kann, ist eine Klangfrage und offen.
 
@@ -53,7 +52,6 @@ User Defined Keys (Surface und Utility Screen, z. B. Tap Tempo), User Defined Kn
 | Skill | Repo-Doku | Bewertung |
 | --- | --- | --- |
 | FX-Returns L63/R63, Pan 5 je GUI-Schritt (`effekte-und-startwerte.md`, `editor-gui-automation.md`) | Pan nur −10..10 bestätigt, größere Werte offen (`docs/TESTING.md`, P1) | Wert nicht schreibbar, offen |
-| Farbe `cyan` | Zehn Farben plus OFF, kein Cyan (`get_capabilities`, `docs/TESTING.md`) | offen, im Editor nachsehen |
 | Dynamics `Comp260`, `Diode Bridge` | `Comp 260`, `Diode Bridge Comp` (`docs/DYNAMICS.md`) | nur Schreibweise, Vorlage nutzt die Tool-Namen |
 | Premium Rack „Bänke a/b, c/d, e/f“, 64 DSP | Budget 64 für a–d zusammen, e/f ohne DSP, Tools nur a–d (`docs/TESTING.md`, M6–M11) | Skill ungenau |
 | Key-In-Quellen OMNI, DANTE, USB, PY, Insert, MX, MT/ST, kein Direct Out | Kanal-Dynamics: Self, Other Pre DYN1 (nur CH1–24), MIX OUT, EXT1–4 (`docs/DYNAMICS.md`) | zwei verschiedene Key-Ins (Premium-Plugin vs. Kanal-Dynamics), kein echter Widerspruch |

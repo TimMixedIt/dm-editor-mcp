@@ -27,6 +27,25 @@ Ziel: Aus einer Input-Liste ein spielfertiges DM7-Showfile bauen, das ein FOH-En
 6. **Speichern** als neue Datei, Original nie überschreiben. Vorher Backup des Editor-Stands.
 7. **Zusammenfassung** für den Engineer: was gesetzt ist, was Startwerte sind, was offline nicht prüfbar war, welche Abweichungen vom Plan es gab und warum.
 
+## Farben (Vorschlag)
+
+Gleiche Farbe für Kanäle, Busse und DCAs einer Gruppe. Wünsche des Engineers gehen vor.
+
+| Gruppe | Farbe (Tool-Wert) |
+| --- | --- |
+| Drums | `Blue` |
+| SPD-SX / Sample-Pad | `Orange` |
+| Bass | `Purple` |
+| Gitarre | `Yellow` |
+| Keys | `White` |
+| Vocals | `Pink` (im Editor Magenta) |
+| Bläser | `Green` |
+| Percussion | `LtGreen` |
+| Zuspieler | `Orange` |
+| Talkback | `Red` |
+| Recording-Matrix | `Red` |
+| FX (Busse, Returns, DCA) | `SkyBlue` (im Editor Cyan) |
+
 ## Harte Regeln
 
 - **Input-Patch nicht anfassen**, wenn der Engineer ihn selbst macht.

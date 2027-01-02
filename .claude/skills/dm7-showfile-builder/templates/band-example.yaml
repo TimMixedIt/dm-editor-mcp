@@ -16,10 +16,8 @@ meta:
   input_fader: -32768        # apply_changes fader, -32768 = −∞ (FADER_OFF)
   bus_fader_db: 0            # apply_buses fader_db
 
-# Gruppenfarben (Original: drums blue, spdsx orange, bass purple, gitarre yellow, keys green, vocals pink, fx cyan)
-colors: {drums: Blue, spdsx: Orange, bass: Purple, gitarre: Yellow, keys: Green, vocals: Pink, fx: null}
-offen_colors:
-  fx: "Original 'cyan' ist kein Tool-Wert (Blue, Orange, Yellow, Purple, SkyBlue, Pink, Red, Green, LtGreen, White, OFF). Im Editor nachsehen."
+# Gruppenfarben (vollständige Liste in SKILL.md, Abschnitt „Farben“). SkyBlue zeigt der Editor als Cyan.
+colors: {drums: Blue, spdsx: Orange, bass: Purple, gitarre: Yellow, keys: White, vocals: Pink, fx: SkyBlue}
 
 # apply_buses (target bus): name, color, fader_db. MX-Nummern ab 1.
 buses:
@@ -27,12 +25,12 @@ buses:
   - {mx: [3],     name: Bass,     color: Purple, offen: {signal: mono, type: fixed, to_st_a: true}}
   - {mx: [4],     name: Key Lead, color: Pink,   offen: {signal: mono, type: fixed, to_st_a: false, notes: "Sidechain-Key-Bus, nur CH18 drauf"}}
   - {mx: [5, 6],  name: Gitarre,  color: Yellow, offen: {signal: stereo, type: fixed, to_st_a: true}}
-  - {mx: [7, 8],  name: Keys,     color: Green,  offen: {signal: stereo, type: fixed, to_st_a: true}}
+  - {mx: [7, 8],  name: Keys,     color: White,  offen: {signal: stereo, type: fixed, to_st_a: true}}
   - {mx: [9, 10], name: Vocals,   color: Pink,   offen: {signal: stereo, type: fixed, to_st_a: true}}
-  - {mx: [45], name: FX Plate, color: null, offen: {type: vari, to_st_a: false, color: cyan}}
-  - {mx: [46], name: FX Room,  color: null, offen: {type: vari, to_st_a: false, color: cyan}}
-  - {mx: [47], name: FX Delay, color: null, offen: {type: vari, to_st_a: false, color: cyan}}
-  - {mx: [48], name: FX Hall,  color: null, offen: {type: vari, to_st_a: false, color: cyan}}
+  - {mx: [45], name: FX Plate, color: SkyBlue, offen: {type: vari, to_st_a: false}}
+  - {mx: [46], name: FX Room,  color: SkyBlue, offen: {type: vari, to_st_a: false}}
+  - {mx: [47], name: FX Delay, color: SkyBlue, offen: {type: vari, to_st_a: false}}
+  - {mx: [48], name: FX Hall,  color: SkyBlue, offen: {type: vari, to_st_a: false}}
 
 # Pro Kanal:
 #   name, color        -> apply_changes (parameter name / color), fader = meta.input_fader
@@ -90,10 +88,10 @@ channels:
      dyn: [{dyn: 1, type: null, "on": true, params: {threshold_db: -8, ratio: 4.8}}],
      sends: [{number: 48, level_db: -20}],
      offen: {dyn1_type: "Original 'Comp': Legacy Comp oder Comp 260 (DYN1-Werksstand ist Gate)"}}
-  - {ch: 15, name: Keys L,   color: Green, routing: [7], dca: 4, hpf: 61.3,
+  - {ch: 15, name: Keys L,   color: White, routing: [7], dca: 4, hpf: 61.3,
      eq: [{freq_hz: 315, gain_db: -1.9}],
      sends: [{number: 48, level_db: -20}]}
-  - {ch: 16, name: Keys R,   color: Green, routing: [7], dca: 4}
+  - {ch: 16, name: Keys R,   color: White, routing: [7], dca: 4}
   - {ch: 17, name: Voc SR,   color: Pink, routing: [9], dca: 5, hpf: 118,
      eq: [{freq_hz: 315, gain_db: -3}, {freq_hz: 2900, gain_db: 1.6}, {freq_hz: 10300, gain_db: 2}],
      dyn: [{dyn: 1, type: null, "on": true, params: {threshold_db: -12, ratio: 4.8}}],
@@ -129,9 +127,10 @@ offen_fx:
 fx_returns:
   channels: [{ch: 21, name: Plate L}, {ch: 22, name: Plate R}, {ch: 23, name: Room L}, {ch: 24, name: Room R},
              {ch: 25, name: Delay L}, {ch: 26, name: Delay R}, {ch: 27, name: Hall L}, {ch: 28, name: Hall R}]
+  color: SkyBlue
   fader: -32768
   dca: 6
-  offen: {pan: "L63/R63 (bestätigt ist nur −10..10)", to_st_a: true, color: cyan}
+  offen: {pan: "L63/R63 (bestätigt ist nur −10..10)", to_st_a: true}
 
 # apply_rack_slots: rack a–d, slot 1–16 = erste Slot-Einheit. DSP 21/64.
 # input_l / input_r = InputPort 1/2. Bei Dual-Modulen ist das Seite A / B (Annahme, im Editor nicht separat geprüft).
@@ -152,9 +151,9 @@ dcas:
   - {number: 1, name: Drums,   color: Blue,   members: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
   - {number: 2, name: Bass,    color: Purple, members: [13]}
   - {number: 3, name: Gitarre, color: Yellow, members: [14]}
-  - {number: 4, name: Keys,    color: Green,  members: [15, 16]}
+  - {number: 4, name: Keys,    color: White,  members: [15, 16]}
   - {number: 5, name: Vocals,  color: Pink,   members: [17, 18, 19]}
-  - {number: 6, name: FX,      color: null,   members: [21, 22, 23, 24, 25, 26, 27, 28], offen: {color: cyan}}
+  - {number: 6, name: FX,      color: SkyBlue, members: [21, 22, 23, 24, 25, 26, 27, 28]}
 
 offen_user_keys:
   - {bank: A, key: 6, function: Tap Tempo, target: Tempo 1}
