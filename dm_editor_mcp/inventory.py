@@ -165,7 +165,7 @@ _ROWS: tuple[tuple, ...] = (
      "1 Szene in Bank A, EditFlag 0 und 1", "p1-scene-stored, p1-flag1", "test_scenes.py", "Bank B nur vermutet"),
     ("Szenen/Bedienung", "Szene abrufen (Recall, Bank A)", "recall_scene", True, True, C, "Szene/Current/Setup",
      "1.00 und 2.00, Bibliothek = Editor-Recall", "m67-scn-store, m68-scn-recall, m69-scn-lib, m70-scn-rt, p1-recall0",
-     "test_scenes.py", "Focus und Recall Safe: m250–m263, Racks, Channel Link, Automixer, External Input und Sub In: m342, m343, m351–m356; Fade: m312; Bank B offen"),
+     "test_scenes.py", "Focus und Recall Safe: m250–m263, Racks, Channel Link, Automixer, External Input und Sub In: m342, m343, m351–m356; Custom Fader Bank, Port Patch, Port HA, eine GEQ-Seite, Mix-Bus-Typ, Tap Tempo, Faderbank und ohne Rack Allocation: m710–m721; Fade: m312; Bank B offen"),
     ("Szenen/Bedienung", "Neue Szene speichern (Store, Bank A) mit Titel und Kommentar", "store_scene", True, True, C, "Szene/Current/Setup",
      "freie Nummern 1.00–499.99; Titel bis 16, Kommentar bis 32 Zeichen; Focus, Fade und Individual Fade der letzten Szene werden übernommen", "m67-scn-store, m71-scn-lib, m72-scn-rt, m313-scnx-store-after-recall, m320-scnx-lib, m321-scnx-rt",
      "test_scenes.py, test_scene_extra.py, test_server.py", ""),

@@ -42,7 +42,11 @@ VSC_FREE = {"eq", "fader", "ha"}
 
 
 # Racks and other objects with an Editor recall under Focus and Recall Safe (m342 ... m356)
-OBJECTS = ("geq_rack", "effect_rack", "premium_rack", "channel_link", "automixer", "external_input", "sub_in")
+OBJECTS = ("geq_rack", "effect_rack", "premium_rack", "channel_link", "automixer", "external_input", "sub_in",
+           "custom_fader_bank", "mix_bus_type", "port_patch", "port_ha")
+TAP_TEMPOS = 4  # the Editor's Tap Tempo 1-4; the fifth entry is not verified
+# output patch sources that are input ports ("port to port"), and the ones whose HA a recall can carry over
+INPUT_SOURCES = ("omni_in", "aes_in", "dante_in", "usb_in", "py_in")
 MIXING_BLOCK = {"channel_link": "ChannelLink", "automixer": "DuganAutomixer", "external_input": "Dynamics"}
 Obj = tuple[str, int | None, str | None]  # (target, number, rack)
 
@@ -56,9 +60,14 @@ def switched(data, section: Section, kind: str) -> set[Obj]:
             continue
         sides = [rf._on(data, section, kind, p) for p in rf._object_paths(target, number, rack, None)]
         if len(set(sides)) > 1:
-            raise ValueError(f"{kind}: only one side of {target} {number} is on; that is not verified")
-        if sides[0]:
+            if target != "geq_rack":
+                raise ValueError(f"{kind}: only one side of {target} {number} is on; that is not verified")
+            found.add((target, number, "AB"[sides.index(1)]))  # (rack, number) of a GEQ: the side that is on
+        elif sides[0]:
             found.add((target, number, rack))
+    for n in range(TAP_TEMPOS):
+        if rf._get(data, section, ((kind, 0), ("TapTempo", n)), "On"):
+            found.add(("tap_tempo", n + 1, None))
     return found
 
 
@@ -89,16 +98,13 @@ def unsupported(data, section: Section, kind: str, factory: Iterable[str]) -> li
         if target in rf.COLUMNS or target in OBJECTS:
             continue
         on = any(rf._on(data, section, kind, p) for p in rf._object_paths(*key))
-        if kind == "Focus" and target == "fader_bank":  # on in the factory state, changes nothing (m252)
+        if target == "fader_bank":  # DM Editor never recalls the selected banks, whatever the switches say
             continue
         if on != (target in factory):
             bad.add(target)
     base = ((kind, 0),)
-    if any(rf._get(data, section, base + (("TapTempo", n),), "On") for n in range(5)):
-        bad.add("tap_tempo")
-    if kind == "Focus" and any(rf._get(data, section, base + (("Console", 0), ("Course", c), ("FaderBank", 0)),
-                                       "SelectedBank") for c in range(2)):
-        bad.add("fader_bank selection")
+    if rf._get(data, section, base + (("TapTempo", TAP_TEMPOS),), "On"):
+        bad.add("tap_tempo 5")
     return sorted(bad)
 
 
@@ -179,8 +185,28 @@ class Recall:
         """Regions of switched racks and other objects."""
         regions = []
         for target, number, rack in objects:
-            if target == "geq_rack":
+            if target == "geq_rack" and rack:  # one side
+                path = (("GEQRack2", number - 1), ("AB", "AB".index(rack)))
+                regions.append(("Mixing", self.block("Mixing", path)))
+            elif target == "geq_rack":
                 regions.append(("Mixing", self.block("Mixing", (("GEQRack2", number - 1),))))
+            elif target == "tap_tempo":
+                regions.append(("Mixing", self.block("Mixing", (("Tempo", number - 1),))))
+            elif target == "custom_fader_bank":
+                if self._differs("Mixing", self.block("Mixing", (("DM7ControlCustomFader", 0),))):
+                    raise ValueError("The DM7 Control faders differ from the scene; their recall with Focus or "
+                                     "Recall Safe of the custom fader banks is not verified")
+                regions.append(("Mixing", self.block("Mixing", (("CustomFaderBank", 0),))))
+            elif target == "mix_bus_type":
+                for bus in (2 * number - 2, 2 * number - 1):
+                    relation = (("Mix", bus), ("Signal", 0))
+                    if (self.value(self.now, "Mixing", relation, "Relation")
+                            != self.value(self.scene, "Mixing", relation, "Relation")):
+                        raise ValueError(f"The signal type of mix {bus + 1} differs from the scene; its recall with "
+                                         "Focus or Recall Safe of the bus type is not verified")
+                    regions.append(("Mixing", self.field("Mixing", (("Mix", bus),), "BusType")))
+            elif target in ("port_patch", "port_ha"):
+                continue  # they depend on the output patches, see _port_to_port
             elif target == "effect_rack":
                 regions.append(("FX", self.block("FX", (("FX", number - 1),))))
             elif target == "premium_rack":
@@ -203,7 +229,40 @@ class Recall:
                 regions.append(("Mixing", self.block("Mixing", ((MIXING_BLOCK[target], 0),))))
         return regions
 
-    def _never_recalled(self) -> list[tuple[str, slice]]:
+    def _unallocated(self, objects: set[Obj]) -> set[Obj]:
+        """Safe racks that stay when Rack Allocation is not safe: a slot with another module than in the scene is
+        recalled although the rack is safe, a GEQ with the same type stays (m346). An effect or premium rack with the
+        same module and other content is not verified."""
+        kept = set()
+        for obj in objects:
+            target, number, rack = obj
+            if target == "geq_rack":
+                name, path, field = "Mixing", (("GEQRack2", number - 1),), "Type"
+                block = path
+            elif target == "effect_rack":
+                name, path, field = "FX", (("FX", number - 1), ("Param", 0)), "PluginName"
+                block = (("FX", number - 1),)
+            elif target == "premium_rack":
+                name, field = "PremiumRack", "PluginName"
+                path = block = (("PremiumRack2", rf.RACKS.index(rack)), ("PlugIn", number - 1))
+            else:
+                kept.add(obj)
+                continue
+            if self.value(self.now, name, path, field) != self.value(self.scene, name, path, field):
+                continue
+            if target != "geq_rack" and self._differs(name, self.block(name, block)):
+                raise ValueError(f"{target} {number} is safe and differs from the scene while Rack Allocation is not "
+                                 "safe; that is not verified")
+            kept.add(obj)
+        return kept
+
+    def _insert_patches(self) -> list[tuple[str, slice]]:
+        root = self.now["Mixing"][1].root
+        return [("Mixing", self.block("Mixing", ((name, i), ("Insert", 0), ("Module", m))))
+                for name in ("InputChannel", "Mix", "Matrix", "Stereo") for i in range(root.child(name).count)
+                for m in range(4)]
+
+    def _never_recalled(self, allocation_safe: bool = True) -> list[tuple[str, slice]]:
         """Regions every recall leaves as they are."""
         root = self.now["Mixing"][1].root
         paths = []
@@ -212,10 +271,9 @@ class Recall:
             for bank in (2, 3):
                 paths += [base + (("HPF", bank),), base + (("LPF", bank),), base + (("PEQ", 0), ("Bank", bank))]
                 paths += [base + (("Dynamics", d), (child, bank)) for d in (0, 1) for child in ("Bank", "KeyIn")]
-        for name in ("InputChannel", "Mix", "Matrix", "Stereo"):
-            paths += [((name, i), ("Insert", 0), ("Module", m)) for i in range(root.child(name).count) for m in range(4)]
+        inserts = self._insert_patches() if allocation_safe else []
         racks = [(("EffectRack", 0),)] + [(("PremiumRack", r),) for r in range(root.child("PremiumRack").count)]
-        for rack in racks:
+        for rack in racks if allocation_safe else []:
             collection = root
             for name, _ in rack:
                 collection = collection.child(name)
@@ -223,13 +281,15 @@ class Recall:
             ports = slots.child("InputPort").count
             paths += [rack + (("Slot", s), ("InputPort", p)) for s in range(slots.count) for p in range(ports)]
         for i in range(root.child("GEQRack2").count):
-            if self.value(self.now, "Mixing", (("GEQRack2", i),), "Type") != self.value(self.scene, "Mixing", (("GEQRack2", i),), "Type"):
+            if allocation_safe and (self.value(self.now, "Mixing", (("GEQRack2", i),), "Type")
+                                    != self.value(self.scene, "Mixing", (("GEQRack2", i),), "Type")):
                 paths.append((("GEQRack2", i),))
-        # "Fader Bank" is safe in the factory state (required by the caller): the selected banks stay (m351)
+        # the selected fader banks stay: in the factory state they are safe (m351), and DM Editor keeps them offline
+        # also without that switch and with Fader Bank Select in Focus (m720, m721); a console is not verified
         console = root.child("Console").child("Course")
         paths += [(("Console", 0), ("Course", c), ("FaderBank", b)) for c in range(console.count)
                   for b in range(console.child("FaderBank").count)]
-        return [("Mixing", self.block("Mixing", path)) for path in paths]
+        return [("Mixing", self.block("Mixing", path)) for path in paths] + inserts
 
     def _port_regions(self, chosen: dict[Key, set[str]]) -> list[tuple[str, slice]]:
         """Output ports that carry a selected bus, matrix, stereo master or direct out, now or in the scene."""
@@ -281,6 +341,51 @@ class Recall:
                         raise ValueError("Remote head amps differ from the scene; their recall with HA selected is not verified")
         return regions
 
+    def _output_ports(self):
+        """(output point, index, path of its patch)."""
+        for point in OUTPUTS:
+            for i in range(self.now["Processing"][1].root.child(point).child("OutputPort").count):
+                yield point, i, ((point, 0), ("OutputPort", i), ("Patch", 0))
+
+    def _port_to_port(self, channel_ports: list) -> list[tuple[str, slice]]:
+        """Patches of output ports that are fed by an input port now (Port Patch of Focus and Recall Safe)."""
+        taken = {region.start for name, region in channel_ports if name == "Processing"}
+        regions = []
+        for point, _, path in self._output_ports():
+            region = self.block("Processing", path)
+            if not self._differs("Processing", region):
+                continue
+            now, then = (decode_source(self.value(side, "Processing", path, "Source"))["kind"]
+                         for side in (self.now, self.scene))
+            if now not in INPUT_SOURCES:
+                if then in INPUT_SOURCES:
+                    raise ValueError("An output port is patched to an input port in the scene only; its recall with "
+                                     "Focus or Recall Safe of the port patch is not verified")
+                continue
+            if point == "Recorder" or region.start in taken:
+                raise ValueError("A port to port patch would also follow a channel selection; that is not verified")
+            regions.append(("Processing", region))
+        return regions
+
+    def _port_ha(self, result: dict[str, bytearray]) -> list[tuple[str, slice]]:
+        """HA of the input ports that feed output ports after the recall (Port HA of Focus and Recall Safe)."""
+        processing = self.now["Processing"][1]
+        patched = bytes(processing.data_start) + result["Processing"]
+        regions = {}
+        for _, _, path in self._output_ports():
+            source = decode_source(processing.locate_field(path, "Source")[0].read(patched))
+            if source["kind"] == "omni_in":
+                region = self.block("Processing", (("Omni", 0), ("InputPort", source["port"] - 1)))
+                regions[region.start] = ("Processing", region)
+            elif source["kind"] == "aes_in":
+                path = (("AES", 0), ("InputPort", source["port"] - 1))
+                if self._differs("Processing", self.block("Processing", path)):
+                    raise ValueError("HA of a port to port AES input differs from the scene; that is not verified")
+            elif source["kind"] == "dante_in":
+                if self._differs("Mixing", self.block("Mixing", (("DanteRemoteControl", 0),))):
+                    raise ValueError("Remote head amps differ from the scene; their recall with Port HA is not verified")
+        return list(regions.values())
+
     def _differs(self, name: str, region: slice) -> bool:
         return self._payload(self.now, name)[region] != self._payload(self.scene, name)[region]
 
@@ -305,7 +410,8 @@ class Recall:
         return regions
 
     def merge(self, focus: dict[Key, set[str]] | None, safe: dict[Key, set[str]],
-              focus_objects: set[Obj] = frozenset(), safe_objects: set[Obj] = frozenset()) -> dict[str, bytes]:
+              focus_objects: set[Obj] = frozenset(), safe_objects: set[Obj] = frozenset(),
+              allocation_safe: bool = True) -> dict[str, bytes]:
         """New payloads. `focus` is None when the scene recalls everything."""
         self._check_pairs(safe)
         if focus is None:
@@ -316,16 +422,28 @@ class Recall:
             base, other = self.now, self.scene
             chosen = {key: columns - safe.get(key, set()) for key, columns in focus.items()}
             objects = focus_objects - safe_objects
+        if not allocation_safe:
+            if focus is not None:
+                raise ValueError("Focus Recall while Rack Allocation is not safe is not verified")
+            objects = self._unallocated(objects)
         result = {name: bytearray(self._payload(base, name)) for name in COPIED}
         source = {name: self._payload(other, name) for name in COPIED}
         take = self._virtual_soundcheck(focus, safe)
-        regions = self._channel_regions(chosen) + self._port_regions(chosen) + self._object_regions(objects) + take
+        ports = self._port_regions(chosen)
+        if ("port_patch", None, None) in objects:
+            ports += self._port_to_port(ports)
+        regions = self._channel_regions(chosen) + ports + self._object_regions(objects) + take
         for name, region in regions:
             result[name][region] = source[name][region]
-        for name, region in self._ha_regions(chosen, result):
+        port_ha = self._port_ha(result) if ("port_ha", None, None) in objects else []
+        for name, region in self._ha_regions(chosen, result) + port_ha:
             result[name][region] = source[name][region]
+        if not allocation_safe:  # the insert source patches follow the scene even on a safe channel (m715)
+            for name, region in self._insert_patches():
+                result[name][region] = self._payload(self.scene, name)[region]
         current = {name: self._payload(self.now, name) for name in COPIED}
-        # Rack Allocation is safe (checked by the caller): a slot with another module than in the scene stays
-        for name, region in self._never_recalled() + self._allocation():
+        # With Rack Allocation safe (the factory state) a slot with another module than in the scene stays, and so
+        # do the rack input patches; without it both are recalled
+        for name, region in self._never_recalled(allocation_safe) + (self._allocation() if allocation_safe else []):
             result[name][region] = current[name][region]
         return {name: bytes(payload) for name, payload in result.items()}

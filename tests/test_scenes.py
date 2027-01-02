@@ -172,11 +172,6 @@ class SceneStoreTests(unittest.TestCase):
         self.assertEqual([s["number"] for s in scenes.settings(both)["scenes"]], ["4.50", "5.00"])
         self.assertEqual([number for number, file in scenes._slots(both) if file], ["5.00", "4.50"])
 
-    def test_store_refuses_other_settings_in_current(self):
-        show, _ = fields.edit_fields(self.base, [fields.FieldEdit("SceneInfo", "IndividualFading[0]", "On", 1)])
-        with self.assertRaisesRegex(ValueError, "Individual Fade"):
-            scenes.store(show, "FADE")
-
     def test_insert_entry_refuses_duplicates(self):
         outer = self.base._outer
         with self.assertRaises(FormatError):

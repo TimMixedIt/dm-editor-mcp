@@ -92,14 +92,6 @@ class Refusals(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, text):
             scenes.recall(show, number)
 
-    def test_other_objects_safe_or_focused(self):
-        base = load("m210-base") if (LOCAL / "m210-base.dmxf").exists() else self.skipTest("m210-base missing")
-        for item in ({"target": "port_patch", "on": True}, {"target": "custom_fader_bank", "on": True},
-                     {"target": "rack_allocation", "on": False}):
-            with self.subTest(target=item["target"]):
-                show, _ = recall_filter.set_safe(base, [item])
-                self.refused(show, "1.00", "Recall Safe of " + item["target"])
-
     def test_partial_selection_with_virtual_soundcheck_difference(self):
         show, _ = recall_filter.set_safe(load("m261-full-before"),
                                          [{"target": "input", "number": 1, "on": True, "parameters": ["patch"]}])

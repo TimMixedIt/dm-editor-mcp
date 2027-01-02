@@ -152,7 +152,7 @@ def settings(show: ShowFile) -> dict[str, Any]:
 # PremiumRack and SceneInfo payloads replace those of both Current backups byte for byte; Setup/Scene/Bank/Last and
 # ConsoleSetup/Scene/Bank/SelectedScene take the number; EditFlag goes to 0. Focus Recall and Recall Safe narrow what
 # is taken over, see scene_recall.
-FACTORY_SAFE = ("rack_allocation", "fader_bank")
+FACTORY_SAFE = ("rack_allocation",)
 
 
 def _payload(section: Section) -> slice:
@@ -179,6 +179,8 @@ def recall(show: ShowFile, number: str, bank: str = "A") -> tuple[ShowFile, dict
     _, setup_inner, setup_sections = next(e for e in _entries(show, "Setup"))
     setup = setup_sections["Setup"]
     bad = scene_recall.unsupported(setup_inner.data, setup, "RecallSafe", FACTORY_SAFE)
+    allocation_safe = "rack_allocation" not in bad
+    bad = [name for name in bad if name != "rack_allocation"]
     if bad:
         raise ValueError(f"Recall Safe of {', '.join(bad)} differs from the factory; that is not verified")
     safe = scene_recall.selection(setup_inner.data, setup, "RecallSafe")
@@ -195,7 +197,8 @@ def recall(show: ShowFile, number: str, bank: str = "A") -> tuple[ShowFile, dict
     _, now_inner, now_sections = next(e for e in _entries(show, "Current"))
     now = {name: (now_inner.data, now_sections[name]) for name in scene_recall.COPIED}
     then = {name: (source.data, sections[name]) for name in scene_recall.COPIED}
-    payloads = scene_recall.Recall(now, then).merge(focus, safe, focus_objects, safe_objects)
+    payloads = scene_recall.Recall(now, then).merge(focus, safe, focus_objects, safe_objects,
+                                                       allocation_safe)
     if sections["SceneInfo"].schema_md5 != now_sections["SceneInfo"].schema_md5:
         raise ValueError("Schema of SceneInfo differs between scene and current")
     payloads["SceneInfo"] = source.data[_payload(sections["SceneInfo"])]

@@ -612,8 +612,8 @@ DM7, DMXF V2.00, DM Editor 2.0.0, offline, Bedienung per Computer Use.
 - Mit Focus übernimmt der Abruf von den Racks und übrigen Objekten nur die eingeschalteten, mit Recall Safe alle außer den eingeschalteten. Belegt für GEQ-, FX- und Premium-Rack (je beide Seiten zusammen), Channel Link, Automixer, External Input und Sub In.
 - Ein Slot mit anderem Modul (GEQ: anderem Typ) als in der Szene bleibt, auch wenn er im Focus liegt.
 - Die gewählten Faderbänke bleiben beim Abruf („Fader Bank“ ist im Werkszustand safe). `recall_scene` hatte sie bisher übernommen.
-- Ohne „Rack Allocation“ safe wurden auch safe geschaltete Slots mit anderem Modul überschrieben. Weil gleiche Module dabei nicht geprüft sind, bleibt dieser Fall gesperrt.
-- Ohne beobachtbare Wirkung und daher beim Abruf gesperrt: Custom Fader Bank, Port Patch, Port HA. Ebenfalls gesperrt: nur eine Seite eines GEQ- oder Premium-Racks, Mix-Bus-Typ, Tap Tempo, Faderbank im Focus.
+- Ohne „Rack Allocation“ safe wurden auch safe geschaltete Slots mit anderem Modul überschrieben. Weil gleiche Module dabei nicht geprüft sind, blieb dieser Fall damals gesperrt (seit 2. Januar 2027 offen, siehe unten).
+- Damals ohne beobachtbare Wirkung und daher beim Abruf gesperrt (seit 2. Januar 2027 geprüft, siehe unten): Custom Fader Bank, Port Patch, Port HA. Ebenfalls gesperrt: nur eine Seite eines GEQ- oder Premium-Racks, Mix-Bus-Typ, Tap Tempo, Faderbank im Focus.
 - **Mix 1/2 (geklärt):** In den ersten Läufen (`m340`, `m341`, `m344`, `m345`, `m347`) blieb Mix 1 wie das safe geschaltete Mix 2 stehen, obwohl die Datei nur Mix 2 schützt. Nach einem Neustart des Editors wurde Mix 1 wieder abgerufen (`m349` entspricht `m262`), und die vier Läufe wurden als `m356`, `m351`, `m354`, `m355` wiederholt. Es war ein Sitzungszustand des Editors. `tests/test_recall_racks.py` vergleicht alle Abschnitte vollständig.
 - Die Anzeige der Szenenliste (`Focus/DM7/Target`) für diese Objekte ist nicht geprüft.
 
@@ -851,3 +851,26 @@ Nachtrag DM7 Compact, DM5 und DM5 Compact, gleicher Editor, offline. Je Modell A
 | DM5 Compact | 12 | a–e | CH 48 |
 
 Nach dem Zurückspeichern war der Automixer bei allen drei Modellen identisch; der Dateivergleich zeigte außer Speicher-Metadaten nur den Projekt-Zeitstempel. Auf DM5 und DM5 Compact behält der Editor auch beschriebene Slots 13 und 64, zeigt sie aber nicht an. Deshalb schreibt der Server dort nur Slot 1–12; ein Kanal in einem höheren Slot wird als `hidden` gemeldet und lässt sich herausnehmen.
+
+## Gesperrte Szenenabrufe (2. Januar 2027)
+
+DM7, DM Editor 2.0.2, offline, Bedienung per Computer Use. Tests in `tests/test_recall_rest.py`. Die Bibliothek hat die Testdateien aus `m260` erzeugt: Stand A als Szene 3.00 „REST“, Stand B in Current (OMNI-Ausgänge 5/6, Vorverstärker OMNI 20–22, Tempo 1–4, HPF in GEQ 2 und 3, Faderbänke, Custom-Fader-Bank L1, Bus-Typ MX5/6). Jede wurde im Editor geladen, die Szene abgerufen und gespeichert (`-rt`).
+
+| Datei | Schalter | Abgerufene Szene |
+| --- | --- | --- |
+| `m710-rest-plain` | keine | 3.00 |
+| `m711-rest-focus1`, `m713-rest-safe1` | Focus bzw. Recall Safe: Port to Port Patch, Custom Fader Bank, GEQ 2 Seite A, MX5/6, Tap Tempo 1 und 2 | 3.00 |
+| `m712-rest-focus2`, `m714-rest-safe2` | Focus bzw. Recall Safe: Port to Port HA, GEQ 3 Seite B, Tap Tempo 3 | 3.00 |
+| `m715-rest-alloc` | „Rack Allocation“ nicht safe | 1.00 |
+| `m720-rest-bank-off` | „Fader Bank“ nicht safe | 3.00 |
+| `m721-rest-bank-focus-off` | wie `m720`, Focus mit „Fader Bank Select L“ (im Editor gesetzt) | 3.00 |
+
+`recall_scene` liefert für alle acht Fälle in Mixing, Processing, FX und Premium Rack dieselben Bytes wie der Editor. Auch `m346` („Rack Allocation“ nicht safe mit geschützten Racks) stimmt in FX und Premium Rack, in den übrigen Abschnitten bis auf den oben beschriebenen Sitzungszustand an Mix 1.
+
+- Custom Fader Bank, Port to Port Patch, Port to Port HA, Tap Tempo 1–4, Mix-Bus-Typ und eine einzelne GEQ-Seite verhalten sich wie die übrigen Objekte: Focus übernimmt nur das Eingeschaltete, Recall Safe behält es.
+- Port to Port Patch betrifft die Ausgangsports, deren Quelle in Current ein Eingangsport ist.
+- Ohne „Rack Allocation“ safe werden Rack-Typen und Insert-Quellenpatches mit abgerufen.
+- Die gewählten Faderbänke übernimmt der Editor offline in keinem Fall, auch nicht ohne „Fader Bank“ safe oder mit „Fader Bank Select“ im Focus. Wie sich ein Pult verhält, ist nicht geprüft.
+- „Fader Bank Select L/C“ in der Focus-Ansicht schreibt `Focus/Console/Course/FaderBank/SelectedBank`, nicht den Schalter, den `set_focus` mit `fader_bank` setzt.
+
+Weiter gesperrt, weil kein Editor-Abruf es gezeigt hat: nur eine Seite eines Premium-Racks, der fünfte Tap-Tempo-Eintrag, Focus ohne „Rack Allocation“ safe, ein geschütztes FX- oder Premium-Rack mit gleichem Modul und anderem Inhalt ohne „Rack Allocation“, ein anderer Signaltyp beim Bus-Typ, ein Port-to-Port-Patch nur in der Szene, abweichende Vorverstärker an AES- oder Remote-Ports bei Port HA und abweichende DM7-Control-Fader bei Custom Fader Bank.
